@@ -1,0 +1,26 @@
+[
+  {
+    "path": "src\\lib\\DataStorage.dll",
+    "version": "0.8.0.0",
+    "bytes": 19456,
+    "sha256": "5B11DF39B513CA3688D80615F82655EFA595680D61011C72C0A23C67DF9299C6"
+  },
+  {
+    "path": "src\\lib\\DynamicTranslator.dll",
+    "version": "0.7.0.0",
+    "bytes": 15872,
+    "sha256": "F850197DC78AF6775E93A0E1E8E65887403156FD63CCFCE2DD2B6B3236C36BE7"
+  },
+  {
+    "path": "src\\clawPDF\\gsdll32.dll",
+    "version": "10.01.1",
+    "bytes": 22832640,
+    "sha256": "A629BABA40610425981A4ABC9D3537C33D0C1EF359C41D6E453E7A8697264AC6"
+  },
+  {
+    "path": "src\\clawPDF\\gsdll64.dll",
+    "version": "10.01.1",
+    "bytes": 24611328,
+    "sha256": "853B4BF853116BCB13E5ACE2D90124E14B17B379A5455B9A826FAC08DA8ED558"
+  }
+]

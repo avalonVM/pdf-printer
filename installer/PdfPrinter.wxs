@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="PDF Drucker" Language="1031" Version="$(var.Version)"
+           Manufacturer="V_M99" UpgradeCode="565F294E-ED17-4B29-AB39-503B79078677">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64"/>
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="Eine neuere Version von PDF Drucker ist bereits installiert."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Property Id="VCRUNTIME">
+      <DirectorySearch Id="VCRuntimeSystemFolder" Path="[System64Folder]" Depth="0">
+        <FileSearch Id="VCRuntimeFile" Name="vcruntime140_1.dll" MinVersion="14.44.35112.0"/>
+      </DirectorySearch>
+    </Property>
+    <Property Id="MSVCPRUNTIME">
+      <DirectorySearch Id="MsvcSystemFolder" Path="[System64Folder]" Depth="0">
+        <FileSearch Id="MsvcRuntimeFile" Name="msvcp140.dll" MinVersion="14.44.35112.0"/>
+      </DirectorySearch>
+    </Property>
+    <Condition Message="Installiere zuerst das aktuelle Microsoft Visual C++ Redistributable (x64) von https://aka.ms/vc14/vc_redist.x64.exe.">
+      <![CDATA[Installed OR (VCRUNTIME AND MSVCPRUNTIME)]]>
+    </Condition>
+    <Property Id="ORIGINALMONITOR">
+      <RegistrySearch Id="ExistingClawMon" Root="HKLM"
+                      Key="SYSTEM\CurrentControlSet\Control\Print\Monitors\CLAWMON"
+                      Name="Driver" Type="raw" Win64="yes"/>
+    </Property>
+    <Condition Message="Ein anderer clawPDF-Portmonitor ist bereits installiert. Installiere diese Version auf einem System ohne clawPDF.">
+      <![CDATA[Installed OR WIX_UPGRADE_DETECTED OR NOT ORIGINALMONITOR]]>
+    </Condition>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="PdfPrinter">
+          <Component Id="DesktopApp" Guid="AC350972-9E9B-4F39-9C82-3BD392760DF0" Win64="yes">
+            <File Id="AppExe" Source="$(var.AppExe)" KeyPath="yes">
+              <Shortcut Id="LaunchApp" Directory="ProgramMenuFolder" Name="PDF Drucker" Advertise="yes" WorkingDirectory="INSTALLFOLDER"/>
+            </File>
+          </Component>
+          <Component Id="InstallerHelper" Guid="93E4CED0-9716-43DC-B176-F9673BA370C1" Win64="yes">
+            <File Id="SetupExe" Source="$(var.SetupExe)" KeyPath="yes"/>
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder"/>
+    </Directory>
+    <Feature Id="ProductFeature" Title="PDF Drucker" Level="1">
+      <ComponentRef Id="DesktopApp"/>
+      <ComponentRef Id="InstallerHelper"/>
+      <ComponentGroupRef Id="ApplicationFiles"/>
+    </Feature>
+    <CustomAction Id="InstallPrinters" FileKey="SetupExe" ExeCommand="/Driver=InstallProduct"
+                  Execute="deferred" Impersonate="no" Return="check"/>
+    <CustomAction Id="RollbackPrinters" FileKey="SetupExe" ExeCommand="/Driver=RemoveProduct"
+                  Execute="rollback" Impersonate="no" Return="ignore"/>
+    <CustomAction Id="RemovePrinters" FileKey="SetupExe" ExeCommand="/Driver=RemoveProduct"
+                  Execute="deferred" Impersonate="no" Return="ignore"/>
+    <InstallExecuteSequence>
+      <Custom Action="RollbackPrinters" After="InstallFiles">NOT Installed AND NOT WIX_UPGRADE_DETECTED</Custom>
+      <Custom Action="InstallPrinters" After="RollbackPrinters">NOT Installed AND NOT WIX_UPGRADE_DETECTED</Custom>
+      <Custom Action="RemovePrinters" Before="RemoveFiles">REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE</Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>

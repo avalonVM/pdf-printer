@@ -1,0 +1,48 @@
+# PDF Drucker 0.1
+
+Testversion für Windows 11 x64. PDF Drucker ist der Arbeitstitel.
+Für die Erstinstallation die aktuelle [MSI-Datei von GitHub](https://github.com/avalonVM/pdf-printer/releases/tag/v0.1.3)
+ausführen.
+Falls Windows die
+Laufzeit nicht schon hat, zuerst das aktuelle [Microsoft Visual C++ Redistributable
+(x64)](https://aka.ms/vc14/vc_redist.x64.exe) installieren.
+
+Öffne nach der Installation **PDF Drucker** im Startmenü. Unter **Einstellungen**
+kannst du als normaler Windows-Benutzer Profile anlegen, bearbeiten und löschen.
+Du kannst pro Profil festlegen, in welchem Ordner der Speicherdialog startet und
+ob die PDF anschließend geöffnet wird. Beim Drucken stehen **Normaldrucker**
+und **Chef Drucker** zur Wahl. Der Druckdialog fragt den Dateinamen ab und
+verwendet das PDF-Format.
+
+Windows kann bei der Erstinstallation Administratorrechte anfordern, weil
+virtuelle Drucker systemweit eingerichtet werden. Für die App-Einstellungen
+sind keine erhöhten Rechte nötig. Der Installer verwendet die PostScript-Dateien
+aus Windows. Bei aktivierter Windows-Richtlinie gegen Drittanbieterdruckertreiber
+oder einer bereits vorhandenen clawPDF-Installation kann das Setup abbrechen.
+
+Unter **Einstellungen → Nextcloud hinzufügen** kannst du je Profil einen
+normalen Nextcloud-Freigabelink für „Nur Upload“ ohne Passwort einfügen.
+Die öffentliche WebDAV-Schnittstelle dafür gibt es ab Nextcloud 29.
+Alternativ einen HTTPS-WebDAV-Link, Benutzernamen und ein App-Passwort speichern.
+Nach „Speichern und übertragen“ wählst du den lokalen Speicherort. Anschließend
+lädt das Programm die erzeugte PDF in den sichtbaren Nextcloud-Ordner hoch.
+Auf dem Server vorhandene Dateien werden nicht überschrieben.
+
+Die neue Version liest den öffentlichen Updatekanal ohne GitHub-Anmeldung.
+Über **Übersicht → Deinstallieren …** oder **Windows → Installierte Apps**
+kannst du die App und ihre beiden virtuellen Drucker entfernen. Persönliche
+Profile und gespeicherte PDFs bleiben erhalten.
+Der Installer führt `V_M99` als Hersteller. Windows kann weiterhin
+„Unbekannter Herausgeber“ anzeigen, da dieses MSI keine Authenticode-Signatur hat.
+Die Anwendung prüft Folgepakete anhand ihrer eigenen Projektsignatur.
+
+## Quellen und Lizenz
+
+Der zugehörige [Quellstand](https://github.com/avalonVM/pdf-printer/tree/v0.1.3)
+und die [Buildskripte](https://github.com/avalonVM/pdf-printer/tree/v0.1.3/scripts)
+liegen im Projekt. Die Anwendung basiert auf [clawPDF 0.9.3](https://github.com/clawsoftware/clawPDF/tree/0.9.3).
+Copyright Andrew Hess / clawSoft und die Hinweise der jeweiligen Komponenten
+bleiben in den beiliegenden Lizenzdateien erhalten. Der Quellstand zu
+[Ghostscript 10.01.1](https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/tag/gs10011)
+ist beim Hersteller verfügbar. Die Testversion wird kostenlos zur Erprobung
+bereitgestellt. Weitere Vertriebsfälle siehe `docs/LIZENZPRUEFUNG.md`.

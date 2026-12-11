@@ -1,0 +1,94 @@
+<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="1080" Height="760" Background="#EEEFE7" Padding="36">
+  <Border.Resources>
+    <Style TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="Foreground" Value="#243B30"/>
+      <Setter Property="FontSize" Value="14"/>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Padding" Value="22,12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border CornerRadius="10" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger></Style.Triggers>
+    </Style>
+  </Border.Resources>
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="*"/><RowDefinition Height="36"/></Grid.RowDefinitions>
+    <DockPanel>
+      <Border Width="38" Height="38" Background="#52663E" CornerRadius="11" DockPanel.Dock="Left" Margin="0,0,12,0">
+        <TextBlock Text="P" Foreground="White" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <TextBlock Text="PDF Drucker" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <TextBlock Text="DESIGNENTWURF · PLATZHALTER" Foreground="#697563" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+    </DockPanel>
+    <Border Grid.Row="1" Background="#FFFEFA" CornerRadius="22" Margin="0,18,0,18">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="305"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Background="#DFE7D7" CornerRadius="22,0,0,22" Padding="30,34">
+          <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <StackPanel>
+              <TextBlock Text="EINFACH. GUT ABGELEGT." FontSize="10" FontWeight="SemiBold" Foreground="#52663E"/>
+              <TextBlock Text="Ein Dokument.&#10;Ein klarer Weg." FontSize="29" FontWeight="SemiBold" Margin="0,18,0,0" LineHeight="37"/>
+              <TextBlock Text="Als PDF speichern und am&#10;freigegebenen Ziel ablegen." Foreground="#52634F" Margin="0,14,0,0" LineHeight="23"/>
+            </StackPanel>
+            <Canvas Grid.Row="1" ClipToBounds="True" Margin="0,15,0,0">
+              <Path Stroke="#80916D" StrokeThickness="2" Data="M 110,230 C 100,165 165,100 175,25"/>
+              <Ellipse Width="60" Height="25" Fill="#9AAE86" Canvas.Left="118" Canvas.Top="85"><Ellipse.RenderTransform><RotateTransform Angle="-33" CenterX="30" CenterY="12"/></Ellipse.RenderTransform></Ellipse>
+              <Ellipse Width="58" Height="23" Fill="#70865C" Canvas.Left="90" Canvas.Top="120"><Ellipse.RenderTransform><RotateTransform Angle="35" CenterX="29" CenterY="11"/></Ellipse.RenderTransform></Ellipse>
+              <Ellipse Width="55" Height="22" Fill="#A9BA97" Canvas.Left="140" Canvas.Top="46"><Ellipse.RenderTransform><RotateTransform Angle="-38" CenterX="27" CenterY="11"/></Ellipse.RenderTransform></Ellipse>
+              <Ellipse Width="26" Height="26" Fill="#A23C67" Canvas.Left="168" Canvas.Top="14"/>
+              <Ellipse Width="20" Height="20" Fill="#C57591" Canvas.Left="187" Canvas.Top="24"/>
+              <Ellipse Width="20" Height="20" Fill="#E7B4C4" Canvas.Left="176" Canvas.Top="36"/>
+            </Canvas>
+            <StackPanel Grid.Row="2">
+              <TextBlock Text="Ihr Ziel bleibt sichtbar." FontWeight="SemiBold"/>
+              <TextBlock Text="Sie entscheiden vor der Übertragung." FontSize="12" Foreground="#52634F" Margin="0,7,0,0"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Grid Grid.Column="1" Margin="38,32">
+          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <StackPanel>
+            <TextBlock Text="PDF speichern" FontSize="30" FontWeight="SemiBold"/>
+            <TextBlock Text="Geben Sie Ihrem Dokument einen Namen." Foreground="#697563" Margin="0,7,0,23"/>
+            <DockPanel Margin="0,0,0,8"><TextBlock Text="Druckerprofil" FontWeight="SemiBold"/><TextBlock Text="VON DER ADMINISTRATION FREIGEGEBEN" HorizontalAlignment="Right" FontSize="9" Foreground="#697563" VerticalAlignment="Center"/></DockPanel>
+            <ComboBox Height="40" FontFamily="Segoe UI" FontSize="14" SelectedIndex="0" Padding="10,7">
+              <ComboBoxItem Content="Normaldrucker"/><ComboBoxItem Content="Chef Drucker"/>
+            </ComboBox>
+            <TextBlock Text="Dateiname *" FontWeight="SemiBold" Margin="0,20,0,8"/>
+            <Border BorderBrush="#8A9B79" BorderThickness="1.5" CornerRadius="8" Background="White" Padding="12,10">
+              <DockPanel><TextBlock DockPanel.Dock="Right" Text=".pdf" Foreground="#697563"/><TextBox BorderThickness="0" Background="Transparent" FontFamily="Segoe UI" FontSize="15" Text="Projektbericht" Foreground="#243B30"/></DockPanel>
+            </Border>
+            <Border Background="#F1F4EC" CornerRadius="10" Padding="15,12" Margin="0,18,0,0">
+              <StackPanel><TextBlock Text="ZIEL · NEXTCLOUD" Foreground="#697563" FontSize="10" FontWeight="SemiBold"/>
+                <TextBlock Text="Dokumente / Allgemein" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                <TextBlock Text="Beispielziel · noch nicht verbunden" Foreground="#697563" FontSize="11" Margin="0,5,0,0"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <DockPanel Grid.Row="1" Margin="0,18,0,0">
+            <Button Content="Speichern und übertragen" Background="#52663E" Foreground="White" DockPanel.Dock="Right"/>
+            <Button Content="Abbrechen" Background="#F0F0E9" Foreground="#394D3D" HorizontalAlignment="Left"/>
+          </DockPanel>
+        </Grid>
+      </Grid>
+    </Border>
+    <DockPanel Grid.Row="2">
+      <TextBlock Text="PDF · Klarer Ablauf · Freigegebenes Ziel" FontSize="11" Foreground="#697563" VerticalAlignment="Center"/>
+      <TextBlock Text="Einstellungen" FontSize="12" Foreground="#52663E" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+    </DockPanel>
+  </Grid>
+</Border>

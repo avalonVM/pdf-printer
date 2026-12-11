@@ -1,0 +1,82 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="../Themes/ColourfulLightTheme.xaml"/>
+        <ResourceDictionary Source="PdfPrinterBrand.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <SolidColorBrush x:Key="PdfInk" Color="#152B39"/>
+    <SolidColorBrush x:Key="PdfMuted" Color="#43594F"/>
+    <SolidColorBrush x:Key="PdfSurface" Color="#FFFEFA"/>
+    <SolidColorBrush x:Key="PdfCanvas" Color="#ECF1EB"/>
+    <SolidColorBrush x:Key="PdfTint" Color="#E0EBDD"/>
+    <SolidColorBrush x:Key="PdfOutline" Color="#718777"/>
+    <SolidColorBrush x:Key="PdfFocus" Color="#075CA0"/>
+    <SolidColorBrush x:Key="PdfPrimary" Color="#174F3B"/>
+
+    <DataTemplate x:Key="PdfPlainText">
+        <TextBlock Text="{Binding}" Foreground="{StaticResource PdfInk}"/>
+    </DataTemplate>
+    <DataTemplate x:Key="PdfProfileText">
+        <TextBlock Text="{Binding Name}" Foreground="{StaticResource PdfInk}"/>
+    </DataTemplate>
+    <Style TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource PdfInk}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style TargetType="Label">
+        <Setter Property="Foreground" Value="{StaticResource PdfInk}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="ContentTemplate" Value="{StaticResource PdfPlainText}"/>
+    </Style>
+    <Style x:Key="PdfFocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Stroke="{StaticResource PdfFocus}" StrokeThickness="2"
+                               RadiusX="5" RadiusY="5" Margin="-3" SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="Button">
+        <Setter Property="Padding" Value="13,8"/>
+        <Setter Property="Foreground" Value="{StaticResource PdfInk}"/>
+        <Setter Property="Background" Value="#F0F5EF"/>
+        <Setter Property="BorderBrush" Value="{StaticResource PdfOutline}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PdfFocusVisual}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Frame" CornerRadius="6" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                        <TextBlock x:Name="Caption" Margin="{TemplateBinding Padding}" Opacity="1"
+                                   Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource PdfFocus}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource PdfInk}"/>
+                            <Setter TargetName="Frame" Property="BorderThickness" Value="2"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Frame" Property="Background" Value="#E7EBE7"/>
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="#A7B2A9"/>
+                            <Setter TargetName="Caption" Property="Foreground" Value="#46554D"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="PdfPrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="{StaticResource PdfPrimary}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource PdfPrimary}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+</ResourceDictionary>

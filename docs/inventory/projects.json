@@ -1,0 +1,144 @@
+[
+  {
+    "path": "src\\clawPDF\\clawPDF.csproj",
+    "frameworks": [
+      "v4.6.2"
+    ],
+    "packages": [
+      {
+        "id": "NLog",
+        "version": "5.1.4"
+      }
+    ]
+  },
+  {
+    "path": "src\\clawPDF.Bridge\\clawPDF.Bridge.csproj",
+    "frameworks": [
+      "v4.6.2"
+    ],
+    "packages": []
+  },
+  {
+    "path": "src\\clawPDF.Core\\clawPDF.Core.csproj",
+    "frameworks": [
+      "v4.6.2"
+    ],
+    "packages": [
+      {
+        "id": "NLog",
+        "version": "5.1.4"
+      },
+      {
+        "id": "PdfToSvg.NET",
+        "version": "0.8.2"
+      }
+    ]
+  },
+  {
+    "path": "src\\clawPDF.Mail\\clawPDF.Mail.csproj",
+    "frameworks": [
+      "v4.6.2"
+    ],
+    "packages": [
+      {
+        "id": "NLog",
+        "version": "5.1.4"
+      }
+    ]
+  },
+  {
+    "path": "src\\clawPDF.Settings\\clawPDF.Settings.csproj",
+    "frameworks": [
+      "v4.6.2"
+    ],
+    "packages": []
+  },
+  {
+    "path": "src\\clawPDF.Shared\\clawPDF.Shared.csproj",
+    "frameworks": [
+      "v4.6.2"
+    ],
+    "packages": [
+      {
+        "id": "NLog",
+        "version": "5.1.4"
+      }
+    ]
+  },
+  {
+    "path": "src\\clawPDF.Utilities\\clawPDF.Utilities.csproj",
+    "frameworks": [
+      "v4.6.2"
+    ],
+    "packages": []
+  },
+  {
+    "path": "src\\ftplib\\ftplib.csproj",
+    "frameworks": [
+      "v4.6.2"
+    ],
+    "packages": []
+  },
+  {
+    "path": "src\\PDFProcessor\\PDFProcessing.csproj",
+    "frameworks": [
+      "v4.6.2"
+    ],
+    "packages": [
+      {
+        "id": "itext7",
+        "version": "7.2.5"
+      },
+      {
+        "id": "itext7.commons",
+        "version": "7.2.5"
+      },
+      {
+        "id": "NLog",
+        "version": "5.1.4"
+      }
+    ]
+  },
+  {
+    "path": "src\\SetupHelper\\SetupHelper.csproj",
+    "frameworks": [
+      "v4.6.2"
+    ],
+    "packages": [
+      {
+        "id": "System.ComponentModel",
+        "version": "4.3.0"
+      }
+    ]
+  },
+  {
+    "path": "src\\SystemWrapper\\SystemInterface\\SystemInterface.csproj",
+    "frameworks": [
+      "v4.5",
+      "v4.6.2"
+    ],
+    "packages": []
+  },
+  {
+    "path": "src\\SystemWrapper\\SystemWrapper\\SystemWrapper.csproj",
+    "frameworks": [
+      "v4.5",
+      "v4.6.2"
+    ],
+    "packages": []
+  },
+  {
+    "path": "src\\SystemWrapper\\SystemWrapper.Samples\\SystemWrapper.Samples.csproj",
+    "frameworks": [
+      "v4.5"
+    ],
+    "packages": []
+  },
+  {
+    "path": "src\\SystemWrapper\\SystemWrapper.Tests\\SystemWrapper.Tests.csproj",
+    "frameworks": [
+      "v4.5"
+    ],
+    "packages": []
+  }
+]

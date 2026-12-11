@@ -1,0 +1,34 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DrawingImage x:Key="PdfPrinterMark">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
+                            <GradientStop Color="#071D46" Offset="0"/>
+                            <GradientStop Color="#09558A" Offset="1"/>
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,64,64" RadiusX="15" RadiusY="15"/>
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#F6FAFF"
+                                 Geometry="M 17,14 L 32,14 L 43,25 L 43,46 Q 43,49 40,49 L 18,49 Q 15,49 15,46 L 15,17 Q 15,14 17,14 Z"/>
+                <GeometryDrawing Brush="#92CEE4" Geometry="M 32,14 L 43,25 L 34,25 Q 32,25 32,23 Z"/>
+                <GeometryDrawing Brush="#27765D"
+                                 Geometry="M 21,41 C 24,30 32,29 38,30 C 36,38 30,43 23,43 L 30,36 Z"/>
+                <GeometryDrawing Brush="#7FDBF4">
+                    <GeometryDrawing.Geometry><EllipseGeometry Center="49,35" RadiusX="3.3" RadiusY="3.3"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#B1EDFD">
+                    <GeometryDrawing.Geometry><EllipseGeometry Center="53,24" RadiusX="4.3" RadiusY="4.3"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#D8F7FF">
+                    <GeometryDrawing.Geometry><EllipseGeometry Center="48,13" RadiusX="2.5" RadiusY="2.5"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+</ResourceDictionary>
