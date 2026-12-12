@@ -3,10 +3,8 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
-using clawSoft.clawPDF.Helper;
-using System.Windows.Interop;
 using clawSoft.clawPDF.Shared.Helper;
+using clawSoft.clawPDF.Updates;
 
 namespace clawSoft.clawPDF.Views
 {
@@ -15,9 +13,8 @@ namespace clawSoft.clawPDF.Views
         public AboutWindow()
         {
             InitializeComponent();
-            rt_license.IsReadOnly = true;
-            rt_license.VerticalScrollBarVisibility = ScrollBarVisibility.Visible;
-            rt_license.Selection.Text =
+            LicenseText.Text =
+            "PDF Drucker basiert auf clawPDF, lizenziert unter AGPL v3." + Environment.NewLine +
             "PDFCreator (https://github.com/pdfforge/PDFCreator), licensed under AGPL v3 license." + Environment.NewLine +
             "Pdftosvg.net (https://github.com/dmester/pdftosvg.net), licensed under MIT license." + Environment.NewLine +
             "iText7 (https://github.com/itext/itext7-dotnet), licensed under AGPL v3 license." + Environment.NewLine +
@@ -33,6 +30,11 @@ namespace clawSoft.clawPDF.Views
             "Appbar_save (http://modernuiicons.com/), licensed under Attribution-NoDerivs 3.0 Unported." + Environment.NewLine +
             "Appbar_cogs (http://modernuiicons.com/), licensed under Attribution-NoDerivs 3.0 Unported." + Environment.NewLine +
             "Appbar_page_file_pdf (http://modernuiicons.com/), licensed under Attribution-NoDerivs 3.0 Unported";
+
+            using (var stream = typeof(AboutWindow).Assembly.GetManifestResourceStream("ChakraPetch.OFL.txt"))
+            using (var reader = new StreamReader(stream))
+                LicenseText.AppendText(Environment.NewLine + Environment.NewLine + "Chakra Petch" +
+                                       Environment.NewLine + reader.ReadToEnd());
         }
 
         private void ShowUrlInBrowser(string url)
@@ -61,12 +63,7 @@ namespace clawSoft.clawPDF.Views
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            IntPtr hWnd = new WindowInteropHelper(GetWindow(this)).EnsureHandle();
-            ThemeHelper.ChangeTitleBar(hWnd);
-
-            TranslationHelper.Instance.TranslatorInstance.Translate(this);
-
-            VersionText.Text = VersionHelper.Instance.FormatWithBuildNumber();
+            VersionText.Text = "Version " + UpdateCoordinator.CurrentVersion;
         }
 
         private void ContactButton_OnClick(object sender, RoutedEventArgs e)

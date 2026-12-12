@@ -1,85 +1,98 @@
 <Window x:Class="clawSoft.clawPDF.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:ClassModifier="internal" Title="PDF Drucker" Width="660" Height="552"
-        MinWidth="580" MinHeight="525" WindowStartupLocation="CenterScreen"
+        x:ClassModifier="internal" Title="PDF Drucker" Width="700" Height="592"
+        MinWidth="580" MinHeight="500" WindowStartupLocation="CenterScreen"
         Loaded="OnLoaded" Closing="OnClosing" Closed="OnClosed" Background="{DynamicResource PdfCanvas}"
-        Icon="../Resources/PdfPrinter.ico" FontFamily="Segoe UI">
+        Icon="../Resources/PdfPrinter.ico" FontFamily="{DynamicResource PdfFont}" FontSize="14">
     <Window.Resources>
         <ResourceDictionary Source="../Resources/PdfPrinterControls.xaml"/>
     </Window.Resources>
-    <Grid Margin="28">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <DockPanel Margin="0,0,0,22">
-            <Image Source="{StaticResource PdfPrinterMark}" Width="44" Height="44" Margin="0,0,12,0"/>
+        <DockPanel Background="{StaticResource PdfChrome}" Margin="0" LastChildFill="True">
+            <Image Source="{StaticResource PdfPrinterMark}" Width="30" Height="30" Margin="18,9,10,9"/>
             <TextBlock x:Name="VersionText" DockPanel.Dock="Right" VerticalAlignment="Center"
-                       Foreground="{StaticResource PdfMuted}" Margin="12,0,0,0"/>
-            <TextBlock Text="PDF Drucker" FontWeight="SemiBold" FontSize="25" VerticalAlignment="Center"/>
+                       Foreground="{StaticResource PdfOnChrome}" FontSize="13" Margin="12,0,18,0"/>
+            <TextBlock Text="PDF Drucker" Foreground="White" FontWeight="Bold" FontSize="17" VerticalAlignment="Center"/>
         </DockPanel>
-        <TabControl Grid.Row="1" Background="{StaticResource PdfSurface}" BorderBrush="{StaticResource PdfOutline}">
-            <TabItem Header="Übersicht" HeaderTemplate="{StaticResource PdfPlainText}" Padding="16,8">
-                <Grid Margin="26">
+        <TabControl Grid.Row="1">
+            <TabItem Header="Übersicht">
+                <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="Als PDF drucken" FontSize="24" FontWeight="SemiBold"/>
-                        <TextBlock Margin="0,8,0,20" Text="Öffne ein Dokument und wähle im Druckdialog Normaldrucker oder Chef Drucker."/>
-                        <Border Background="{StaticResource PdfTint}" CornerRadius="12" Padding="16">
+                    <HeaderedContentControl Header="Als PDF drucken" Style="{StaticResource PdfHero}">
+                        <TextBlock Text="Wähle im Druckdialog einen deiner PDF-Drucker." Foreground="{StaticResource PdfMuted}" FontSize="14"/>
+                    </HeaderedContentControl>
+                    <StackPanel Grid.Row="1" Margin="24,18">
+                        <Border Background="{StaticResource PdfCanvas}" CornerRadius="4" Padding="14">
                             <TextBlock Text="Beim Speichern kannst du das Profil, den Dateinamen und den Zielordner wählen."/>
                         </Border>
                     </StackPanel>
-                    <StackPanel Grid.Row="2" Orientation="Horizontal">
-                        <Button Content="Nach Updates suchen" Click="CheckUpdates" Margin="0,0,10,0"/>
-                        <Button Content="Über und Lizenzen" Click="ShowLicenses" Margin="0,0,10,0"/>
-                        <Button Content="Deinstallieren …" Click="UninstallProgram"/>
-                    </StackPanel>
+                    <Border Grid.Row="2" BorderBrush="{StaticResource PdfDivider}" BorderThickness="0,1,0,0" Padding="24,10">
+                        <WrapPanel>
+                            <Button Content="Nach Updates suchen" Click="CheckUpdates" Margin="0,0,8,0"/>
+                            <Button Content="Über und Lizenzen" Click="ShowLicenses" Margin="0,0,8,0"/>
+                            <Button Content="Deinstallieren …" Click="UninstallProgram"/>
+                        </WrapPanel>
+                    </Border>
                 </Grid>
             </TabItem>
-            <TabItem Header="Einstellungen" HeaderTemplate="{StaticResource PdfPlainText}" Padding="16,8">
+            <TabItem Header="Einstellungen">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel x:Name="ProfileEditor" Margin="26,16">
-                        <TextBlock Text="Druckprofile" FontSize="22" FontWeight="SemiBold"/>
-                        <DockPanel Margin="0,9,0,12">
+                    <StackPanel x:Name="ProfileEditor">
+                      <HeaderedContentControl Header="Druckprofile" Style="{StaticResource PdfHero}">
+                          <TextBlock Text="Lege fest, wo deine PDFs landen." Foreground="{StaticResource PdfMuted}" FontSize="14"/>
+                      </HeaderedContentControl>
+                      <StackPanel Margin="24,16">
+                        <DockPanel Margin="0,0,0,4">
                             <Button DockPanel.Dock="Right" Content="Neues Profil" Click="NewProfile" Margin="8,0,0,0"/>
                             <ComboBox x:Name="Profiles" ItemTemplate="{StaticResource PdfProfileText}" SelectionChanged="SelectProfile"
                                       AutomationProperties.Name="Druckprofil" VerticalContentAlignment="Center"/>
                         </DockPanel>
-                        <Label Content="Profilname" Target="{Binding ElementName=ProfileName}" Padding="0,0,0,4"/>
-                        <TextBox x:Name="ProfileName" MaxLength="64" Padding="8,5"/>
-                        <TextBlock x:Name="QueueStatusText" Foreground="{StaticResource PdfMuted}" Margin="0,5,0,0"/>
-                        <Label Content="Startordner beim Speichern" Target="{Binding ElementName=Folder}" Padding="0,9,0,4"/>
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="Ordner wählen" Click="PickFolder" Margin="8,0,0,0"/>
-                            <TextBox x:Name="Folder" Padding="8,5" VerticalContentAlignment="Center"/>
-                        </DockPanel>
+                        <TextBlock x:Name="QueueStatusText" Foreground="{StaticResource PdfMuted}" Margin="0,0,0,9"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Label Content="Profilname" Target="{Binding ElementName=ProfileName}" Padding="0,0,0,4"/>
+                                <TextBox x:Name="ProfileName" MaxLength="64" Padding="8,5" MinHeight="34"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Label Content="Lokaler Startordner" Target="{Binding ElementName=Folder}" Padding="0,0,0,4"/>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Ordner wählen" Click="PickFolder" Margin="8,0,0,0"/>
+                                    <TextBox x:Name="Folder" Padding="8,5" VerticalContentAlignment="Center"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Grid>
+                        <Label Content="Nextcloud-Link" Target="{Binding ElementName=CloudUrl}" Padding="0,10,0,4"/>
+                        <TextBox x:Name="CloudUrl" MaxLength="2048" Padding="8,5" MinHeight="34" TextChanged="OnCloudUrlChanged"/>
+                        <TextBlock Text="Optional. Freigabelink für „Nur Upload“ oder WebDAV-Ordnerlink."
+                                   Foreground="{StaticResource PdfMuted}" Margin="0,5,0,0"/>
+                        <StackPanel x:Name="CloudCredentials" Visibility="Collapsed">
+                            <Label Content="Nextcloud-Benutzername" Target="{Binding ElementName=CloudUser}" Padding="0,8,0,4"/>
+                            <TextBox x:Name="CloudUser" MaxLength="200" Padding="8,5"/>
+                            <Label Content="Nextcloud-App-Passwort" Target="{Binding ElementName=CloudPassword}" Padding="0,8,0,4"/>
+                            <PasswordBox x:Name="CloudPassword" MaxLength="512" Padding="8,5"/>
+                            <TextBlock Text="Ein leeres Passwortfeld behält den vorhandenen Zugang bei."
+                                       Foreground="{StaticResource PdfMuted}" Margin="0,6,0,0"/>
+                        </StackPanel>
                         <CheckBox x:Name="OpenPdf" Content="PDF nach dem Speichern öffnen"
                                   ContentTemplate="{StaticResource PdfPlainText}" Margin="0,13,0,13"/>
-                        <Expander x:Name="CloudSettings" Header="Nextcloud hinzufügen"
-                                  HeaderTemplate="{StaticResource PdfPlainText}" Margin="0,0,0,13">
-                            <StackPanel Margin="16,8,0,0">
-                                <TextBlock Text="Füge den Nextcloud-Freigabelink für „Nur Upload“ ein. Alternativ kannst du einen WebDAV-Ordner mit Anmeldung verwenden."
-                                           Foreground="{StaticResource PdfMuted}" Margin="0,0,0,5"/>
-                                <Label Content="Nextcloud-Link" Target="{Binding ElementName=CloudUrl}" Padding="0,3"/>
-                                <TextBox x:Name="CloudUrl" MaxLength="2048" Padding="8,5" TextChanged="OnCloudUrlChanged"/>
-                                <StackPanel x:Name="CloudCredentials" Visibility="Collapsed">
-                                    <Label Content="Nextcloud-Benutzername" Target="{Binding ElementName=CloudUser}" Padding="0,8,0,4"/>
-                                    <TextBox x:Name="CloudUser" MaxLength="200" Padding="8,5"/>
-                                    <Label Content="Nextcloud-App-Passwort" Target="{Binding ElementName=CloudPassword}" Padding="0,8,0,4"/>
-                                    <PasswordBox x:Name="CloudPassword" MaxLength="512" Padding="8,5" Foreground="{StaticResource PdfInk}" Background="White"/>
-                                    <TextBlock Text="Ein leeres Passwortfeld behält den vorhandenen Zugang bei."
-                                               Foreground="{StaticResource PdfMuted}" Margin="0,6,0,0"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Expander>
-                        <StackPanel Orientation="Horizontal">
+                        <WrapPanel>
                             <Button Content="Profil speichern" Click="SaveProfile" Style="{StaticResource PdfPrimaryButton}"
                                     Margin="0,0,8,0"/>
                             <Button x:Name="DeleteButton" Content="Profil löschen" Click="DeleteProfile" Margin="0,0,8,0"/>
                             <Button x:Name="SyncButton" Content="Drucker einrichten" Click="SyncPrinters"/>
-                        </StackPanel>
+                        </WrapPanel>
                         <TextBlock x:Name="StatusText" Margin="0,8,0,0"/>
+                      </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

@@ -1,0 +1,22 @@
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <ProjectGuid>{2380B0B4-5644-42EA-8A94-8F8F3C571014}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>PdfPrinter.UpdateHost</AssemblyName>
+    <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <ApplicationIcon>..\clawPDF\Resources\PdfPrinter.ico</ApplicationIcon>
+    <LangVersion>7.3</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System"/>
+    <Reference Include="System.Core"/>
+    <Reference Include="System.Windows.Forms"/>
+    <Compile Include="Program.cs"/>
+    <Compile Include="..\clawPDF\Updates\MsiUpdate.cs"/>
+    <Compile Include="..\clawPDF\Updates\ProjectReleaseSignature.cs"/>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
+</Project>

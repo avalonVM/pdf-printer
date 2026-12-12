@@ -22,6 +22,7 @@ namespace clawSoft.clawPDF.Views
     {
         private readonly PrinterHelper _printers = new PrinterHelper();
         private bool _changingPrinters;
+        private bool _closingForUpdate;
         public MainWindow() => InitializeComponent();
 
         private clawPDFSettings Settings => SettingsHelper.Settings;
@@ -54,7 +55,6 @@ namespace clawSoft.clawPDF.Views
             CloudUrl.Text = cloud?.Folder.AbsoluteUri ?? "";
             CloudUser.Text = cloud?.User ?? "";
             CloudPassword.Clear();
-            CloudSettings.IsExpanded = cloud != null;
             DeleteButton.IsEnabled = profile != null && Settings.ConversionProfiles.Count > 1;
             StatusText.Text = "";
             ShowPrinterStatus(profile);
@@ -323,6 +323,18 @@ namespace clawSoft.clawPDF.Views
 
         public static bool? ShowDialogTopMost() => TopMostHelper.ShowDialogTopMost(new MainWindow(), true);
 
-        private void OnClosed(object sender, EventArgs e) => Environment.Exit(0);
+        internal bool CanCloseForUpdate => !_changingPrinters;
+
+        internal void CloseForUpdate()
+        {
+            _closingForUpdate = true;
+            Close();
+        }
+
+        private void OnClosed(object sender, EventArgs e)
+        {
+            if (!_closingForUpdate)
+                Environment.Exit(0);
+        }
     }
 }

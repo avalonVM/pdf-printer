@@ -14,6 +14,8 @@ $output = (New-Item -ItemType Directory -Force -Path $Destination).FullName
 
 $appExe = Join-Path $app 'clawPDF.exe'
 $setupExe = Join-Path $app 'SetupHelper.exe'
+$updateHost = Join-Path $app 'PdfPrinter.UpdateHost.exe'
+if (!(Test-Path -LiteralPath $updateHost -PathType Leaf)) { throw 'Der Update-Helfer fehlt im Anwendungsbuild.' }
 $icon = Join-Path $root 'src/clawPDF/Resources/PdfPrinter.ico'
 $versionInfo = [Diagnostics.FileVersionInfo]::GetVersionInfo($appExe)
 $version = "$($versionInfo.FileMajorPart).$($versionInfo.FileMinorPart).$($versionInfo.FileBuildPart)"
@@ -29,6 +31,7 @@ foreach ($file in 'clawmon.dll','clawmonui.dll','ghostpdf.ppd') {
 }
 Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $payload 'LICENSE.txt')
 Copy-Item -LiteralPath (Join-Path $root 'src/clawPDF/docs/licenses') -Destination $payload -Recurse
+Copy-Item -LiteralPath (Join-Path $root 'src/clawPDF/Resources/Fonts/OFL.txt') -Destination (Join-Path $payload 'licenses/Chakra-Petch-OFL.txt')
 Copy-Item -LiteralPath (Join-Path $root 'docs/RELEASE-0.1.md') -Destination $payload
 
 $files = Join-Path $scratch 'ApplicationFiles.wxs'

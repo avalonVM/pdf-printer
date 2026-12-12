@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
@@ -8,6 +9,7 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using clawSoft.clawPDF.Views;
 using Microsoft.Win32;
 
 namespace clawSoft.clawPDF.Updates
@@ -27,7 +29,7 @@ namespace clawSoft.clawPDF.Updates
             }
         }
 
-        internal static async Task CheckAsync(Window owner, bool manual)
+        internal static async Task CheckAsync(MainWindow owner, bool manual)
         {
             if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0)
                 return;
@@ -36,7 +38,6 @@ namespace clawSoft.clawPDF.Updates
             try
             {
                 var current = CurrentVersion;
-                var publisher = MsiUpdate.ReadPublisherPin();
                 if (!Environment.Is64BitOperatingSystem || new Utilities.OsHelper().IsArm64() ||
                     !MsiUpdate.IsInstalledVersion(current))
                 {
@@ -64,11 +65,12 @@ namespace clawSoft.clawPDF.Updates
 
                     if (MessageBox.Show(owner,
                             "Version " + package.Version + " ist verfügbar. Jetzt herunterladen und installieren? " +
-                            "Speichern Sie offene Arbeit. Windows kann eine Administratorbestätigung verlangen.",
+                            "Der PDF-Drucker schließt sich vor der Installation. Windows kann eine Administratorbestätigung verlangen.",
                             Title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
                         return;
 
                     var updateDirectory = GitHubUpdateSource.StagingRoot;
+                    DeleteExpiredHelpers(updateDirectory);
                     staging = Path.Combine(updateDirectory, Guid.NewGuid().ToString("N"));
                     Directory.CreateDirectory(staging);
                     var path = Path.Combine(staging, "update.msi");
@@ -84,6 +86,9 @@ namespace clawSoft.clawPDF.Updates
                     };
                     progress.Resources.MergedDictionaries.Add(owner.Resources);
                     progress.SetResourceReference(Window.BackgroundProperty, "PdfSurface");
+                    progress.SetResourceReference(Window.FontFamilyProperty, "PdfFont");
+                    progress.FontSize = 14;
+                    progress.Icon = owner.Icon;
                     using (var downloadTimeout = new CancellationTokenSource(TimeSpan.FromMinutes(10)))
                     {
                         var status = new System.Windows.Controls.TextBlock { Text = "Update wird heruntergeladen …", Margin = new Thickness(0, 0, 0, 14) };
@@ -109,29 +114,13 @@ namespace clawSoft.clawPDF.Updates
                             await source.DownloadAsync(package, path, downloadTimeout.Token);
                             await source.DownloadAsync(package.Signature, signaturePath, downloadTimeout.Token);
                             downloadTimeout.Token.ThrowIfCancellationRequested();
-                            status.Text = "Paket wird geprüft. Anschließend öffnet sich Windows Installer.";
+                            status.Text = "Update wird geprüft …";
                             cancel.IsEnabled = false;
-                            var result = await Task.Run(() => MsiUpdate.VerifyAndInstall(path, package,
-                                File.ReadAllBytes(signaturePath), publisher));
-                            switch (result)
+                            await Task.Run(() =>
                             {
-                                case 0:
-                                    Show(progress, "Update installiert. Öffnen Sie das Programm anschließend erneut.");
-                                    break;
-                                case 1641:
-                                case 3010:
-                                    Show(progress, "Update installiert. Starten Sie Windows neu, um es abzuschließen.");
-                                    break;
-                                case 1602:
-                                    Show(progress, "Die Installation wurde abgebrochen.");
-                                    break;
-                                case 1618:
-                                    Show(progress, "Windows Installer führt bereits eine Installation aus. Versuchen Sie es später erneut.");
-                                    break;
-                                default:
-                                    Show(progress, "Windows Installer konnte das Update nicht abschließen. Fehlercode " + result + ".");
-                                    break;
-                            }
+                                using (MsiUpdate.OpenVerifiedPackage(path, package.Version, package.Size, package.Sha256,
+                                           File.ReadAllBytes(signaturePath), MsiUpdate.ReadPublisherPin())) { }
+                            });
                         }
                         finally
                         {
@@ -140,6 +129,16 @@ namespace clawSoft.clawPDF.Updates
                             progress.Close();
                         }
                     }
+
+                    if (!owner.CanCloseForUpdate)
+                    {
+                        Show(owner, "Warte, bis die Druckereinrichtung abgeschlossen ist, und starte das Update erneut.");
+                        return;
+                    }
+
+                    StartInstallerHelper(staging, current, package);
+                    staging = null; // The helper now owns the staged files.
+                    owner.CloseForUpdate();
                 }
             }
             catch (Exception ex) when (ex is HttpRequestException || ex is IOException || ex is InvalidDataException ||
@@ -150,10 +149,7 @@ namespace clawSoft.clawPDF.Updates
             {
                 if (owner.IsVisible && (manual || staging != null))
                 {
-                    var win32 = ex as Win32Exception;
-                    if (win32?.NativeErrorCode == 1223)
-                        Show(owner, "Die Administratorbestätigung wurde abgebrochen.");
-                    else if (ex is OperationCanceledException)
+                    if (ex is OperationCanceledException)
                         Show(owner, "Der Updatevorgang wurde abgebrochen oder das Zeitlimit erreicht.");
                     else if (ex is InvalidDataException)
                         Show(owner, ex.Message);
@@ -167,15 +163,61 @@ namespace clawSoft.clawPDF.Updates
                 {
                     try
                     {
-                        File.Delete(Path.Combine(staging, "update.msi"));
-                        File.Delete(Path.Combine(staging, "update.sig"));
-                        Directory.Delete(staging);
+                        DeleteStaging(staging);
                     }
                     catch (IOException) { }
                     catch (UnauthorizedAccessException) { }
                 }
                 Interlocked.Exchange(ref _busy, 0);
             }
+        }
+
+        private static void StartInstallerHelper(string staging, Version current, UpdatePackage package)
+        {
+            const string helperName = "PdfPrinter.UpdateHost.exe";
+            var helper = Path.Combine(staging, helperName);
+            File.Copy(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, helperName), helper);
+            using (var parent = Process.GetCurrentProcess())
+            {
+                var arguments = string.Join(" ", parent.Id.ToString(CultureInfo.InvariantCulture),
+                    parent.StartTime.ToUniversalTime().Ticks.ToString(CultureInfo.InvariantCulture),
+                    current.ToString(3), package.Version.ToString(3),
+                    package.Size.ToString(CultureInfo.InvariantCulture), package.Sha256);
+                using (var process = Process.Start(new ProcessStartInfo(helper, arguments) { UseShellExecute = false }))
+                {
+                    if (process == null)
+                        throw new InvalidOperationException("Der Update-Helfer konnte nicht gestartet werden.");
+                }
+            }
+        }
+
+        private static void DeleteExpiredHelpers(string root)
+        {
+            if (!Directory.Exists(root))
+                return;
+            try
+            {
+                foreach (var staging in Directory.EnumerateDirectories(root))
+                {
+                    if (!Guid.TryParseExact(Path.GetFileName(staging), "N", out _) ||
+                        (File.GetAttributes(staging) & FileAttributes.ReparsePoint) != 0 ||
+                        Directory.GetLastWriteTimeUtc(staging) >= DateTime.UtcNow.AddDays(-1))
+                        continue;
+                    try { DeleteStaging(staging); }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                }
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        private static void DeleteStaging(string staging)
+        {
+            File.Delete(Path.Combine(staging, "PdfPrinter.UpdateHost.exe"));
+            File.Delete(Path.Combine(staging, "update.msi"));
+            File.Delete(Path.Combine(staging, "update.sig"));
+            Directory.Delete(staging);
         }
 
         private static bool StartDailyCheck()

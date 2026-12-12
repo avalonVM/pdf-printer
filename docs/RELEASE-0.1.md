@@ -1,7 +1,7 @@
 # PDF Drucker 0.1
 
 Testversion für Windows 11 x64. PDF Drucker ist der Arbeitstitel.
-Für die Erstinstallation die aktuelle [MSI-Datei von GitHub](https://github.com/avalonVM/pdf-printer/releases/tag/v0.1.4)
+Für die Erstinstallation die aktuelle [MSI-Datei von GitHub](https://github.com/avalonVM/pdf-printer/releases/tag/v0.1.5)
 ausführen.
 Falls Windows die
 Laufzeit nicht schon hat, zuerst das aktuelle [Microsoft Visual C++ Redistributable
@@ -25,7 +25,7 @@ Der Installer verwendet die PostScript-Dateien
 aus Windows. Bei aktivierter Windows-Richtlinie gegen Drittanbieterdruckertreiber
 oder einer bereits vorhandenen clawPDF-Installation kann das Setup abbrechen.
 
-Unter **Einstellungen → Nextcloud hinzufügen** kannst du je Profil einen
+Unter **Einstellungen → Nextcloud-Link** kannst du je Profil einen
 normalen Nextcloud-Freigabelink für „Nur Upload“ ohne Passwort einfügen.
 Die öffentliche WebDAV-Schnittstelle dafür gibt es ab Nextcloud 29.
 Alternativ einen HTTPS-WebDAV-Link, Benutzernamen und ein App-Passwort speichern.
@@ -34,6 +34,8 @@ lädt das Programm die erzeugte PDF in den sichtbaren Nextcloud-Ordner hoch.
 Auf dem Server vorhandene Dateien werden nicht überschrieben.
 
 Die neue Version liest den öffentlichen Updatekanal ohne GitHub-Anmeldung.
+Ab 0.1.5 beendet sich PDF Drucker nach der Paketprüfung. Ein separater
+Helfer wartet auf das Prozessende und startet dann Windows Installer.
 Über **Übersicht → Deinstallieren …** oder **Windows → Installierte Apps**
 kannst du die App und ihre virtuellen Drucker entfernen. Persönliche
 Profile und gespeicherte PDFs bleiben erhalten.
@@ -43,8 +45,8 @@ Die Anwendung prüft Folgepakete anhand ihrer eigenen Projektsignatur.
 
 ## Quellen und Lizenz
 
-Der zugehörige [Quellstand](https://github.com/avalonVM/pdf-printer/tree/v0.1.4)
-und die [Buildskripte](https://github.com/avalonVM/pdf-printer/tree/v0.1.4/scripts)
+Der zugehörige [Quellstand](https://github.com/avalonVM/pdf-printer/tree/v0.1.5)
+und die [Buildskripte](https://github.com/avalonVM/pdf-printer/tree/v0.1.5/scripts)
 liegen im Projekt. Die Anwendung basiert auf [clawPDF 0.9.3](https://github.com/clawsoftware/clawPDF/tree/0.9.3).
 Copyright Andrew Hess / clawSoft und die Hinweise der jeweiligen Komponenten
 bleiben in den beiliegenden Lizenzdateien erhalten. Der Quellstand zu

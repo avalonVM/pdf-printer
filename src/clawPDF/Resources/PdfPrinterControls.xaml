@@ -5,14 +5,58 @@
         <ResourceDictionary Source="PdfPrinterBrand.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
-    <SolidColorBrush x:Key="PdfInk" Color="#152B39"/>
-    <SolidColorBrush x:Key="PdfMuted" Color="#43594F"/>
-    <SolidColorBrush x:Key="PdfSurface" Color="#FFFEFA"/>
-    <SolidColorBrush x:Key="PdfCanvas" Color="#ECF1EB"/>
-    <SolidColorBrush x:Key="PdfTint" Color="#E0EBDD"/>
-    <SolidColorBrush x:Key="PdfOutline" Color="#718777"/>
-    <SolidColorBrush x:Key="PdfFocus" Color="#075CA0"/>
-    <SolidColorBrush x:Key="PdfPrimary" Color="#174F3B"/>
+    <FontFamily x:Key="PdfFont">pack://application:,,,/clawPDF;component/Resources/Fonts/#Chakra Petch, Segoe UI</FontFamily>
+    <SolidColorBrush x:Key="PdfInk" Color="#181B20"/>
+    <SolidColorBrush x:Key="PdfMuted" Color="#4E545E"/>
+    <SolidColorBrush x:Key="PdfSurface" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="PdfCanvas" Color="#F1F2F4"/>
+    <SolidColorBrush x:Key="PdfTint" Color="#FFE0CC"/>
+    <SolidColorBrush x:Key="PdfOutline" Color="#7F858E"/>
+    <SolidColorBrush x:Key="PdfDivider" Color="#C8CCD1"/>
+    <SolidColorBrush x:Key="PdfFocus" Color="#A33300"/>
+    <SolidColorBrush x:Key="PdfPrimary" Color="#FF762E"/>
+    <SolidColorBrush x:Key="PdfOnPrimary" Color="#1D120B"/>
+    <SolidColorBrush x:Key="PdfChrome" Color="#202329"/>
+    <SolidColorBrush x:Key="PdfOnChrome" Color="#E4E6EA"/>
+    <SolidColorBrush x:Key="PdfChromeAccent" Color="#FFB386"/>
+    <SolidColorBrush x:Key="PdfError" Color="#A12632"/>
+    <SolidColorBrush x:Key="PdfSuccess" Color="#215E42"/>
+
+    <DrawingBrush x:Key="PdfOrbitStripes" Viewbox="0,0,220,100" ViewboxUnits="Absolute" Stretch="Fill">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#C8CCD1" Geometry="M62,0 H76 L18,100 H4 Z"/>
+                <GeometryDrawing Brush="#202329" Geometry="M94,0 H220 V100 H36 Z"/>
+                <GeometryDrawing Brush="#FF762E" Geometry="M141,0 H179 L121,100 H83 Z M220,0 V100 H162 Z"/>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <Style x:Key="PdfHero" TargetType="HeaderedContentControl">
+        <Setter Property="Background" Value="{StaticResource PdfCanvas}"/>
+        <Setter Property="Padding" Value="24,18"/>
+        <Setter Property="FontSize" Value="32"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HeaderedContentControl">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource PdfDivider}" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="0.45*" MaxWidth="210"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="1" Background="{StaticResource PdfOrbitStripes}" IsHitTestVisible="False"/>
+                            <StackPanel Margin="{TemplateBinding Padding}">
+                                <TextBlock Text="{TemplateBinding Header}" FontSize="{TemplateBinding FontSize}"
+                                           FontWeight="Bold" Foreground="{StaticResource PdfInk}" TextWrapping="Wrap"/>
+                                <ContentPresenter Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <DataTemplate x:Key="PdfPlainText">
         <TextBlock Text="{Binding}" Foreground="{StaticResource PdfInk}"/>
@@ -29,12 +73,124 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="ContentTemplate" Value="{StaticResource PdfPlainText}"/>
     </Style>
+    <Style TargetType="TextBox">
+        <Setter Property="Foreground" Value="{StaticResource PdfInk}"/>
+        <Setter Property="Background" Value="{StaticResource PdfCanvas}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource PdfOutline}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CaretBrush" Value="{StaticResource PdfInk}"/>
+        <Setter Property="SelectionBrush" Value="{StaticResource PdfChromeAccent}"/>
+    </Style>
+    <Style TargetType="PasswordBox">
+        <Setter Property="Foreground" Value="{StaticResource PdfInk}"/>
+        <Setter Property="Background" Value="{StaticResource PdfCanvas}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource PdfOutline}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{StaticResource PdfInk}"/>
+        <Setter Property="Background" Value="{StaticResource PdfCanvas}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource PdfOutline}"/>
+        <Setter Property="Padding" Value="8,5"/>
+        <Setter Property="MinHeight" Value="34"/>
+    </Style>
+    <Style TargetType="TabControl">
+        <Setter Property="Background" Value="{StaticResource PdfSurface}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid KeyboardNavigation.TabNavigation="Local">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Background="{StaticResource PdfChrome}" Padding="12,0">
+                            <TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="1"/>
+                        </Border>
+                        <Border Grid.Row="1" Background="{TemplateBinding Background}">
+                            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="TabItem">
+        <Setter Property="Foreground" Value="{StaticResource PdfOnChrome}"/>
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource PdfChromeFocusVisual}"/>
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="TabEdge" Background="{StaticResource PdfChrome}" BorderThickness="0,0,0,3" BorderBrush="Transparent">
+                        <TextBlock Margin="{TemplateBinding Padding}" Text="{TemplateBinding Header}"
+                                   Foreground="{TemplateBinding Foreground}" FontWeight="{TemplateBinding FontWeight}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource PdfChromeAccent}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource PdfChromeAccent}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter TargetName="TabEdge" Property="BorderBrush" Value="{StaticResource PdfChromeAccent}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="PdfChromeFocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Stroke="{StaticResource PdfChromeAccent}" StrokeThickness="2" Margin="2"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style x:Key="PdfFocusVisual">
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
                     <Rectangle Stroke="{StaticResource PdfFocus}" StrokeThickness="2"
-                               RadiusX="5" RadiusY="5" Margin="-3" SnapsToDevicePixels="True"/>
+                               RadiusX="4" RadiusY="4" Margin="-3" SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{StaticResource PdfInk}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource PdfFocusVisual}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="Box" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center"
+                                Background="{StaticResource PdfCanvas}" BorderBrush="{StaticResource PdfOutline}"
+                                BorderThickness="1" CornerRadius="2">
+                            <Path x:Name="Tick" Data="M0,4 L3,7 L9,0" Width="9" Height="7" Stretch="Fill"
+                                  Stroke="{StaticResource PdfOnPrimary}" StrokeThickness="1.5" Visibility="Collapsed"/>
+                        </Border>
+                        <ContentPresenter Grid.Column="1" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource PdfFocus}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource PdfPrimary}"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource PdfFocus}"/>
+                            <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Box" Property="Background" Value="{StaticResource PdfDivider}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -42,14 +198,15 @@
     <Style TargetType="Button">
         <Setter Property="Padding" Value="13,8"/>
         <Setter Property="Foreground" Value="{StaticResource PdfInk}"/>
-        <Setter Property="Background" Value="#F0F5EF"/>
+        <Setter Property="Background" Value="{StaticResource PdfCanvas}"/>
+        <Setter Property="MinHeight" Value="34"/>
         <Setter Property="BorderBrush" Value="{StaticResource PdfOutline}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource PdfFocusVisual}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Frame" CornerRadius="6" Background="{TemplateBinding Background}"
+                    <Border x:Name="Frame" CornerRadius="4" Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                         <TextBlock x:Name="Caption" Margin="{TemplateBinding Padding}" Opacity="1"
                                    Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
@@ -64,9 +221,9 @@
                             <Setter TargetName="Frame" Property="BorderThickness" Value="2"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Frame" Property="Background" Value="#E7EBE7"/>
-                            <Setter TargetName="Frame" Property="BorderBrush" Value="#A7B2A9"/>
-                            <Setter TargetName="Caption" Property="Foreground" Value="#46554D"/>
+                            <Setter TargetName="Frame" Property="Background" Value="#E4E6EA"/>
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource PdfDivider}"/>
+                            <Setter TargetName="Caption" Property="Foreground" Value="{StaticResource PdfMuted}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -76,7 +233,7 @@
     <Style x:Key="PdfPrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{StaticResource PdfPrimary}"/>
         <Setter Property="BorderBrush" Value="{StaticResource PdfPrimary}"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource PdfOnPrimary}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
     </Style>
 </ResourceDictionary>

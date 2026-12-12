@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 0.1.5
+
+- Orbit-Oberfläche mit Graphit, Signalorange, Chakra Petch und dem PDF-Blatt als App- und Startmenü-Symbol.
+- Einstellungen, Speicherdialog, Konvertierungsfortschritt und Lizenzansicht greifen das neue Design auf.
+- Nach der Prüfung des Updatepakets beendet sich die App regulär. Ein separater Helfer wartet auf das Prozessende, prüft das Paket erneut und startet Windows Installer.
+
 ## 0.1.4
 
 - Jedes Druckprofil erhält eine eigene Windows-Druckerwarteschlange. Beim

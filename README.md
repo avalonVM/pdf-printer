@@ -1,8 +1,9 @@
 # PDF Drucker – Entwicklungsprojekt
 
 Ein vereinfachter virtueller Windows-PDF-Drucker auf Basis von clawPDF.
-**Der Programmname ist ein Platzhalter.** Version 0.1.4 bietet lokale PDF-Ausgabe,
-Nextcloud-WebDAV und Updatezugang. [Download und Hinweise](docs/RELEASE-0.1.md).
+**Der Programmname ist ein Platzhalter.** Version 0.1.5 ergänzt
+Orbit-Design, Chakra Petch und das PDF-Blatt als App-Symbol.
+[Download und Hinweise zu veröffentlichten Versionen](docs/RELEASE-0.1.md).
 
 ## Schnellzugriff
 
@@ -32,8 +33,9 @@ Release/x64. Der Originalbuild mit seinen Signiereinstellungen scheitert an
 fehlenden `signClawPDF.pfx`-Dateien. Für Version 0.1.0 wurde ein eigenes
 Windows-x64-MSI mit WiX gebaut und per Windows Installer probeweise entpackt.
 Die Abnahme von Druckerinstallation und Testdruck steht aus.
-Der Updater ist im Hauptfenster integriert. Er liest öffentliche GitHub-Releases
-ohne Anmeldung und prüft das Folgepaket anhand der Projektsignatur.
+Der Updater liest öffentliche GitHub-Releases ohne Anmeldung. Er prüft die
+Projektsignatur und wartet ab Version 0.1.5 auf das Prozessende, bevor er den
+Windows Installer startet.
 
 ## Produktumfang
 
@@ -65,22 +67,19 @@ für eine IDE-Installation; die Erweiterung wird separat installiert.
 # Abhängigkeits-/Binärinventar aktualisieren:
 ./scripts/Export-Inventory.ps1
 
-# Statische WPF-Vorschau rendern (PowerShell 7 unter Windows):
-./scripts/Render-Design.ps1
+# Windows-Icon aus der Orbit-Logozeichnung rendern:
+./scripts/Render-Brand.ps1
 ```
 
-Das Vorschau-XAML greift nicht auf Drucker oder Netzwerk zu. Die Grafik ist eine
-Gestaltungsstudie; Buttons besitzen noch keine Produktfunktion. Änderungen in
-`src/`, an Projektdateien oder der Solution werden erst nach Bewertung der
-Baseline schrittweise vorgenommen. Sicherheitsrelevante Logik erhält gezielte
-Negativtests, danach folgen isolierte Drucker- und Nextcloud-Integrationstests.
+Die Orbit-Gestaltung wird in `design/DESIGN.md` beschrieben. Das separate
+Vorschau-XAML in `design/` dokumentiert eine frühere Gestaltungsstudie.
 
 ## Repositorystruktur
 
 ```text
 src/            unveränderte Upstream-Projekte und mitgelieferte Binärdateien
 scripts/        Einrichtung, Inventar, Build und Designvorschau
-design/         vorläufiger WPF-Druckdialog und gerenderte Vorschau
+design/         Orbit-Gestaltungsregeln, Logo und frühere Gestaltungsstudie
 docs/           Analyse, Lizenzprüfung, Sicherheitskonzept und Buildstatus
 build-evidence/ protokollierte Buildversuche (ohne Geheimnisse)
 ```

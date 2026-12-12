@@ -1,17 +1,21 @@
 ﻿<Window x:Class="clawSoft.clawPDF.Views.ConversionProgressWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="clawPDF"
-        WindowStyle="None"
+        Title="PDF wird erstellt"
         SizeToContent="WidthAndHeight"
         ResizeMode="NoResize"
-        AllowsTransparency="True"
-        Background="Transparent"
+        Background="{DynamicResource PdfSurface}"
+        FontFamily="{DynamicResource PdfFont}" FontSize="14"
+        Icon="../Resources/PdfPrinter.ico" ShowInTaskbar="False"
         Topmost="True"
         WindowStartupLocation="CenterScreen" x:ClassModifier="internal">
 
-    <Grid Width="256" Height="256">
-        <ContentControl Grid.Row="0" Grid.Column="0" IsTabStop="False" Content="{DynamicResource Work}"
-                        Margin="10" />
-    </Grid>
+    <Window.Resources>
+        <ResourceDictionary Source="../Resources/PdfPrinterControls.xaml"/>
+    </Window.Resources>
+    <StackPanel Width="330">
+        <HeaderedContentControl Header="PDF wird erstellt" FontSize="24" Padding="18,14,0,14" Style="{StaticResource PdfHero}"/>
+        <ProgressBar Height="5" Margin="24,18,24,22" IsIndeterminate="True"
+                     Foreground="{StaticResource PdfFocus}" AutomationProperties.Name="PDF wird erstellt"/>
+    </StackPanel>
 </Window>

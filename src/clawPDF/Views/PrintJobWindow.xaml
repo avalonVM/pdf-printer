@@ -3,28 +3,39 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:ClassModifier="internal" Title="PDF speichern" Width="458" SizeToContent="Height"
         ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen" Loaded="OnLoaded"
-        Background="{DynamicResource PdfCanvas}" Icon="../Resources/PdfPrinter.ico" FontFamily="Segoe UI">
+        Background="{DynamicResource PdfSurface}" Icon="../Resources/PdfPrinter.ico" FontFamily="{DynamicResource PdfFont}" FontSize="14">
     <Window.Resources>
         <ResourceDictionary Source="../Resources/PdfPrinterControls.xaml"/>
     </Window.Resources>
-    <Border Background="{StaticResource PdfSurface}" CornerRadius="14" Padding="23" Margin="20">
-        <StackPanel>
-            <DockPanel>
-                <Image Source="{StaticResource PdfPrinterMark}" Width="34" Height="34" Margin="0,0,10,0"/>
-                <TextBlock Text="PDF speichern" VerticalAlignment="Center" FontSize="25" FontWeight="SemiBold"/>
-            </DockPanel>
-            <Label Content="Druckprofil" Target="{Binding ElementName=ProfileCombo}" Padding="0,14,0,5"/>
+    <StackPanel>
+        <DockPanel Background="{StaticResource PdfChrome}">
+            <Image Source="{StaticResource PdfPrinterMark}" Width="28" Height="28" Margin="18,8,9,8"/>
+            <TextBlock Text="PDF Drucker" Foreground="White" VerticalAlignment="Center" FontSize="16" FontWeight="Bold"/>
+        </DockPanel>
+        <HeaderedContentControl Header="PDF speichern" Style="{StaticResource PdfHero}"/>
+        <StackPanel Margin="24,8,24,22">
+            <Label Content="Druckprofil" Target="{Binding ElementName=ProfileCombo}" Padding="0,8,0,5"/>
             <ComboBox x:Name="ProfileCombo" ItemsSource="{Binding ProfilesView}" ItemTemplate="{StaticResource PdfProfileText}"
                       IsSynchronizedWithCurrentItem="True" SelectionChanged="RefreshDestination" Padding="8,6"/>
             <Label Content="Dateiname *" Target="{Binding ElementName=FileName}" Padding="0,13,0,5"/>
             <TextBox x:Name="FileName" Padding="8,6" MaxLength="180"/>
-            <TextBlock x:Name="TargetText" Foreground="{StaticResource PdfMuted}" Margin="0,9,0,0"/>
-            <TextBlock x:Name="FileNameError" Foreground="#80354E" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            <TextBlock x:Name="TargetText" Foreground="{StaticResource PdfMuted}" Margin="0,9,0,0" Visibility="Collapsed"/>
+            <TextBlock x:Name="FileNameError" Foreground="{StaticResource PdfError}" TextWrapping="Wrap" Margin="0,6,0,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
                 <Button Content="Abbrechen" IsCancel="True" Padding="13,7" Margin="0,0,9,0"/>
                 <Button x:Name="SaveButton" Content="Weiter zum Speicherort" IsDefault="True" Click="Save"
                         Padding="13,7" Style="{StaticResource PdfPrimaryButton}"/>
             </StackPanel>
         </StackPanel>
-    </Border>
+    </StackPanel>
 </Window>

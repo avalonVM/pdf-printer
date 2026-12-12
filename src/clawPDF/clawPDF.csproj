@@ -359,6 +359,10 @@
     </Content>
     <Resource Include="clawPDF.ico" />
     <Resource Include="Resources\PdfPrinter.ico" />
+    <Resource Include="Resources\Fonts\ChakraPetch-*.ttf" />
+    <EmbeddedResource Include="Resources\Fonts\OFL.txt">
+      <LogicalName>ChakraPetch.OFL.txt</LogicalName>
+    </EmbeddedResource>
     <Content Include="docs\licenses\Attribution-NoDerivs 3.0 Unported.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -400,6 +404,12 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\PdfPrinter.UpdateHost\PdfPrinter.UpdateHost.csproj">
+      <Project>{2380B0B4-5644-42EA-8A94-8F8F3C571014}</Project>
+      <Name>PdfPrinter.UpdateHost</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <OutputItemType>PdfUpdateHostOutput</OutputItemType>
+    </ProjectReference>
     <ProjectReference Include="..\clawPDF.Core\clawPDF.Core.csproj">
       <Project>{18354054-45F6-4F51-8730-D05643A400A3}</Project>
       <Name>clawPDF.Core</Name>
@@ -433,6 +443,11 @@
       <Name>SystemWrapper</Name>
     </ProjectReference>
   </ItemGroup>
+  <Target Name="CopyPdfUpdateHost" AfterTargets="CopyFilesToOutputDirectory" Condition="'@(PdfUpdateHostOutput)' != ''">
+    <Copy SourceFiles="@(PdfUpdateHostOutput)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="FileWrites"/>
+    </Copy>
+  </Target>
   <ItemGroup>
     <BootstrapperPackage Include="Microsoft.Net.Client.3.5">
       <Visible>False</Visible>

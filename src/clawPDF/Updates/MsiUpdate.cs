@@ -42,40 +42,36 @@ namespace clawSoft.clawPDF.Updates
             return null;
         }
 
-        internal static int VerifyAndInstall(string path, UpdatePackage package, byte[] signature, string publisherPin)
+        internal static FileStream OpenVerifiedPackage(string path, Version version, long size, string digest,
+            byte[] signature, string publisherPin)
         {
-            // Hold the verified file open for reading until Windows Installer finishes.
-            using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-            using (var sha = SHA256.Create())
+            var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            try
             {
-                if (file.Length != package.Size || !MatchesHex(sha.ComputeHash(file), package.Sha256))
-                    throw new InvalidDataException("Die Prüfsumme des Installationspakets stimmt nicht.");
-                file.Position = 0;
-                if (!ProjectReleaseSignature.Verify(file, signature))
-                    throw new InvalidDataException("Die Projektsignatur des Installationspakets ist ungültig.");
-                if (publisherPin != null)
+                using (var sha = SHA256.Create())
                 {
-                    VerifyAuthenticode(path, file.SafeFileHandle.DangerousGetHandle());
-                    using (var signer = new X509Certificate2(X509Certificate.CreateFromSignedFile(path)))
+                    if (file.Length != size || !MatchesHex(sha.ComputeHash(file), digest))
+                        throw new InvalidDataException("Die Prüfsumme des Installationspakets stimmt nicht.");
+                    file.Position = 0;
+                    if (!ProjectReleaseSignature.Verify(file, signature))
+                        throw new InvalidDataException("Die Projektsignatur des Installationspakets ist ungültig.");
+                    if (publisherPin != null)
                     {
-                        if (!MatchesHex(sha.ComputeHash(signer.RawData), publisherPin))
-                            throw new InvalidDataException("Das Installationspaket stammt nicht vom eingerichteten Herausgeber.");
+                        VerifyAuthenticode(path, file.SafeFileHandle.DangerousGetHandle());
+                        using (var signer = new X509Certificate2(X509Certificate.CreateFromSignedFile(path)))
+                        {
+                            if (!MatchesHex(sha.ComputeHash(signer.RawData), publisherPin))
+                                throw new InvalidDataException("Das Installationspaket stammt nicht vom eingerichteten Herausgeber.");
+                        }
                     }
                 }
-
-                VerifyPackageIdentity(path, package.Version);
-                var installer = Path.Combine(Environment.SystemDirectory, "msiexec.exe");
-                using (var process = Process.Start(new ProcessStartInfo(installer, "/i \"" + path + "\" /norestart")
-                {
-                    UseShellExecute = true,
-                    Verb = "runas"
-                }))
-                {
-                    if (process == null)
-                        throw new InvalidOperationException("Windows Installer konnte nicht gestartet werden.");
-                    process.WaitForExit();
-                    return process.ExitCode;
-                }
+                VerifyPackageIdentity(path, version);
+                return file;
+            }
+            catch
+            {
+                file.Dispose();
+                throw;
             }
         }
 

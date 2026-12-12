@@ -37,6 +37,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "PrinterMonitor", "PrinterMo
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Printer", "Printer", "{10E1C86E-25C5-4C22-9FE7-4C505F39B266}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PdfPrinter.UpdateHost", "src\PdfPrinter.UpdateHost\PdfPrinter.UpdateHost.csproj", "{2380B0B4-5644-42EA-8A94-8F8F3C571014}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -49,6 +51,22 @@ Global
 		Release|x64 = Release|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Debug|Win32.ActiveCfg = Debug|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Debug|Win32.Build.0 = Debug|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Debug|x64.Build.0 = Debug|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Release|ARM64.Build.0 = Release|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Release|Win32.ActiveCfg = Release|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Release|Win32.Build.0 = Release|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Release|x64.ActiveCfg = Release|Any CPU
+		{2380B0B4-5644-42EA-8A94-8F8F3C571014}.Release|x64.Build.0 = Release|Any CPU
 		{28A624EA-10C1-4178-BB3A-6A2BB6AA159D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{28A624EA-10C1-4178-BB3A-6A2BB6AA159D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{28A624EA-10C1-4178-BB3A-6A2BB6AA159D}.Debug|ARM64.ActiveCfg = Debug|Any CPU
