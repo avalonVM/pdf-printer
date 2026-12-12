@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## 0.1.4
+
+- Jedes Druckprofil erhält eine eigene Windows-Druckerwarteschlange. Beim
+  Drucken wählt die App das zugehörige Profil voraus. Umbenennen und Löschen
+  wirken auch auf den Windows-Drucker.
+- Bereits gespeicherte Profile können unter „Drucker einrichten“ nachgerüstet
+  werden.
+- Das App-Symbol ist im Windows-Installer ausdrücklich für das Startmenü und
+  die Liste installierter Programme hinterlegt.
+
 ## 0.1.3
 
 - Deinstallation aus der App erreichbar. Windows Installer kann belegte

@@ -60,7 +60,7 @@ namespace clawSoft.clawPDF.Helper
                 _settings.ApplicationProperties.ApplicationVersion = 90;
             }
 
-            CheckPrinterMappings();
+            RefreshPrinterMappings(_settings);
 
             CheckTitleReplacement();
 
@@ -94,32 +94,19 @@ namespace clawSoft.clawPDF.Helper
                string.Compare(b.Search, a.Search, StringComparison.InvariantCultureIgnoreCase));
         }
 
-        private static void CheckPrinterMappings()
+        internal static void RefreshPrinterMappings(clawPDFSettings settings)
         {
             var printerHelper = new PrinterHelper();
-            var printers = printerHelper.GetclawPDFPrinters();
-
-            // if there are no printers, something is broken and we need to fix that first
-            if (!printers.Any())
-                return;
-
-            //Assign DefaultProfile for all installed printers without mapped profile.
-            foreach (var printer in printers)
-                if (Settings.ApplicationSettings.PrinterMappings.All(o => o.PrinterName != printer))
-                {
-                    var preferredGuid = printer == "Chef Drucker" ? ChefProfileGuid : ProfileGuids.DEFAULT_PROFILE_GUID;
-                    var profile = Settings.GetProfileByGuid(preferredGuid) ?? Settings.ConversionProfiles.First();
-                    Settings.ApplicationSettings.PrinterMappings.Add(new PrinterMapping(printer, profile.Guid));
-                }
-            //Remove uninstalled printers from mapping
-            foreach (var mapping in Settings.ApplicationSettings.PrinterMappings.ToArray())
-                if (printers.All(o => o != mapping.PrinterName))
-                    Settings.ApplicationSettings.PrinterMappings.Remove(mapping);
-            //Check primary printer
-            if (Settings.ApplicationSettings.PrinterMappings.All(o =>
-                o.PrinterName != Settings.ApplicationSettings.PrimaryPrinter))
-                Settings.ApplicationSettings.PrimaryPrinter =
-                    printerHelper.GetApplicableclawPDFPrinter("clawPDF", "clawPDF") ?? "";
+            var mappings = settings.ApplicationSettings.PrinterMappings;
+            mappings.Clear();
+            foreach (var queue in printerHelper.GetProfileQueues())
+                if (settings.GetProfileByGuid(queue.Value) != null)
+                    mappings.Add(new PrinterMapping(queue.Key, queue.Value));
+            if (!mappings.Any(mapping => string.Equals(mapping.PrinterName,
+                    settings.ApplicationSettings.PrimaryPrinter, StringComparison.OrdinalIgnoreCase)))
+                settings.ApplicationSettings.PrimaryPrinter =
+                    mappings.FirstOrDefault(mapping => mapping.ProfileGuid == ProfileGuids.DEFAULT_PROFILE_GUID)?.PrinterName ??
+                    mappings.FirstOrDefault()?.PrinterName ?? "";
         }
 
         /// <summary>
@@ -196,8 +183,6 @@ namespace clawSoft.clawPDF.Helper
         /// <summary>
         ///     Functions checks, if a default profile exists and adds one.
         /// </summary>
-        private const string ChefProfileGuid = "4f1362fa-db88-4f69-912c-ce329d076f15";
-
         internal static ConversionProfile CreateLocalProfile(string name, string guid = null)
         {
             var profile = new ConversionProfile
@@ -225,7 +210,7 @@ namespace clawSoft.clawPDF.Helper
 
             settings.ConversionProfiles.Add(CreateLocalProfile("Normaldrucker", ProfileGuids.DEFAULT_PROFILE_GUID));
 
-            settings.ConversionProfiles.Add(CreateLocalProfile("Chef Drucker", ChefProfileGuid));
+            settings.ConversionProfiles.Add(CreateLocalProfile("Chef Drucker", PrinterHelper.ChefProfileId));
 
             var startReplacements = new[]
             {

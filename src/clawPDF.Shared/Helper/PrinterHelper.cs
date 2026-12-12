@@ -3,12 +3,52 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing.Printing;
+using System.Linq;
 using System.Runtime.InteropServices;
 
 namespace clawSoft.clawPDF.Shared.Helper
 {
     public class PrinterHelper
     {
+        public const string NormalProfileId = "DefaultGuid";
+        public const string ChefProfileId = "4f1362fa-db88-4f69-912c-ce329d076f15";
+        public const string ProfileCommentPrefix = "PDF Drucker profile ";
+
+        public static bool IsProfileId(string value) =>
+            value == NormalProfileId || Guid.TryParseExact(value, "D", out _);
+
+        public static bool IsQueueName(string name) =>
+            !string.IsNullOrWhiteSpace(name) && name.Length <= 64 && name == name.Trim() &&
+            name.IndexOfAny(new[] { ',', '\\', '/', '"' }) < 0 && !name.Any(char.IsControl);
+
+        public static string ProfileIdForQueue(string name, string driver, string port, string comment)
+        {
+            if (!string.Equals(driver, "clawPDF Virtual Printer", StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(port, "CLAWMON:", StringComparison.OrdinalIgnoreCase))
+                return null;
+            if (comment != null && comment.StartsWith(ProfileCommentPrefix, StringComparison.Ordinal))
+            {
+                var id = comment.Substring(ProfileCommentPrefix.Length);
+                return IsProfileId(id) ? id : null;
+            }
+            if (!string.IsNullOrEmpty(comment))
+                return null;
+            if (string.Equals(name, "Normaldrucker", StringComparison.OrdinalIgnoreCase))
+                return NormalProfileId;
+            return string.Equals(name, "Chef Drucker", StringComparison.OrdinalIgnoreCase) ? ChefProfileId : null;
+        }
+
+        public IDictionary<string, string> GetProfileQueues()
+        {
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var printer in EnumPrinters(PrinterEnumFlags.PRINTER_ENUM_LOCAL) ?? Enumerable.Empty<PRINTER_INFO_2>())
+            {
+                var id = ProfileIdForQueue(printer.pPrinterName, printer.pDriverName, printer.pPortName, printer.pComment);
+                if (id != null && !string.IsNullOrEmpty(printer.pPrinterName))
+                    result[printer.pPrinterName] = id;
+            }
+            return result;
+        }
         // ReSharper disable once InconsistentNaming
         private const int ERROR_INSUFFICIENT_BUFFER = 122;
 
@@ -22,8 +62,9 @@ namespace clawSoft.clawPDF.Shared.Helper
 
             var printers = new List<string>();
 
-            foreach (var printer in printerInfos)
-                if (printer.pDriverName.Equals("clawPDF Virtual Printer", StringComparison.OrdinalIgnoreCase))
+            foreach (var printer in printerInfos ?? Enumerable.Empty<PRINTER_INFO_2>())
+                if (string.Equals(printer.pDriverName, "clawPDF Virtual Printer", StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(printer.pPortName, "CLAWMON:", StringComparison.OrdinalIgnoreCase))
                     printers.Add(printer.pPrinterName);
 
             printers.Sort();

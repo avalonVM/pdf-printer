@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:ClassModifier="internal" Title="PDF Drucker" Width="660" Height="552"
         MinWidth="580" MinHeight="525" WindowStartupLocation="CenterScreen"
-        Loaded="OnLoaded" Closed="OnClosed" Background="{DynamicResource PdfCanvas}"
+        Loaded="OnLoaded" Closing="OnClosing" Closed="OnClosed" Background="{DynamicResource PdfCanvas}"
         Icon="../Resources/PdfPrinter.ico" FontFamily="Segoe UI">
     <Window.Resources>
         <ResourceDictionary Source="../Resources/PdfPrinterControls.xaml"/>
@@ -39,7 +39,7 @@
             </TabItem>
             <TabItem Header="Einstellungen" HeaderTemplate="{StaticResource PdfPlainText}" Padding="16,8">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="26,16">
+                    <StackPanel x:Name="ProfileEditor" Margin="26,16">
                         <TextBlock Text="Druckprofile" FontSize="22" FontWeight="SemiBold"/>
                         <DockPanel Margin="0,9,0,12">
                             <Button DockPanel.Dock="Right" Content="Neues Profil" Click="NewProfile" Margin="8,0,0,0"/>
@@ -48,6 +48,7 @@
                         </DockPanel>
                         <Label Content="Profilname" Target="{Binding ElementName=ProfileName}" Padding="0,0,0,4"/>
                         <TextBox x:Name="ProfileName" MaxLength="64" Padding="8,5"/>
+                        <TextBlock x:Name="QueueStatusText" Foreground="{StaticResource PdfMuted}" Margin="0,5,0,0"/>
                         <Label Content="Startordner beim Speichern" Target="{Binding ElementName=Folder}" Padding="0,9,0,4"/>
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Content="Ordner wählen" Click="PickFolder" Margin="8,0,0,0"/>
@@ -75,7 +76,8 @@
                         <StackPanel Orientation="Horizontal">
                             <Button Content="Profil speichern" Click="SaveProfile" Style="{StaticResource PdfPrimaryButton}"
                                     Margin="0,0,8,0"/>
-                            <Button x:Name="DeleteButton" Content="Profil löschen" Click="DeleteProfile"/>
+                            <Button x:Name="DeleteButton" Content="Profil löschen" Click="DeleteProfile" Margin="0,0,8,0"/>
+                            <Button x:Name="SyncButton" Content="Drucker einrichten" Click="SyncPrinters"/>
                         </StackPanel>
                         <TextBlock x:Name="StatusText" Margin="0,8,0,0"/>
                     </StackPanel>

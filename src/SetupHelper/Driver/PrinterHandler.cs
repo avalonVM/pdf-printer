@@ -9,6 +9,7 @@ using System.Security;
 using System.Text;
 using System.Windows.Forms;
 using clawSoft.clawPDF.SetupHelper.Helper;
+using clawSoft.clawPDF.Shared.Helper;
 using Microsoft.Win32;
 
 namespace clawSoft.clawPDF.SetupHelper.Driver
@@ -528,11 +529,9 @@ namespace clawSoft.clawPDF.SetupHelper.Driver
         {
             bool printerUninstalledCleanly = true;
 
-            if (IsPrinterInstalled(ChefPrinterName) && !DeleteCustomclawPDFPrinter(ChefPrinterName))
-                printerUninstalledCleanly = false;
-
-            if (IsclawPDFPrinterInstalled() && !DeleteclawPDFPrinter())
-                printerUninstalledCleanly = false;
+            foreach (var queue in new PrinterHelper().GetProfileQueues())
+                if (!DeleteCustomclawPDFPrinter(queue.Key))
+                    printerUninstalledCleanly = false;
             if (!DeleteclawPDFPort())
                 printerUninstalledCleanly = false;
             if (!RemoveclawPDFPrinterDriver())
@@ -768,17 +767,18 @@ namespace clawSoft.clawPDF.SetupHelper.Driver
 
             clawPDFPrinter.pServerName = null;
             clawPDFPrinter.pPrinterName = PRINTERNAME;
+            clawPDFPrinter.pComment = PrinterHelper.ProfileCommentPrefix + PrinterHelper.NormalProfileId;
             clawPDFPrinter.pPortName = PORTNAME;
             clawPDFPrinter.pDriverName = DRIVERNAME;
             clawPDFPrinter.pPrintProcessor = PRINTPROCESOR;
             clawPDFPrinter.pDatatype = "RAW";
             clawPDFPrinter.Attributes = 0x00000041;
 
-            int clawPDFPrinterHandle = NativeMethods.AddPrinter(null, 2, ref clawPDFPrinter);
-            if (clawPDFPrinterHandle != 0)
+            var clawPDFPrinterHandle = NativeMethods.AddPrinter(null, 2, ref clawPDFPrinter);
+            if (clawPDFPrinterHandle != IntPtr.Zero)
             {
                 // Added ok
-                int closeCode = NativeMethods.ClosePrinter((IntPtr)clawPDFPrinterHandle);
+                NativeMethods.ClosePrinter(clawPDFPrinterHandle);
                 printerAdded = true;
             }
             else
@@ -789,24 +789,25 @@ namespace clawSoft.clawPDF.SetupHelper.Driver
             return printerAdded;
         }
 
-        public bool AddCustomclawPDFPrinter(string name)
+        public bool AddCustomclawPDFPrinter(string name, string comment = null)
         {
             bool printerAdded = false;
             PRINTER_INFO_2 clawPDFPrinter = new PRINTER_INFO_2();
 
             clawPDFPrinter.pServerName = null;
             clawPDFPrinter.pPrinterName = name;
+            clawPDFPrinter.pComment = comment;
             clawPDFPrinter.pPortName = PORTNAME;
             clawPDFPrinter.pDriverName = DRIVERNAME;
             clawPDFPrinter.pPrintProcessor = PRINTPROCESOR;
             clawPDFPrinter.pDatatype = "RAW";
             clawPDFPrinter.Attributes = 0x00000041;
 
-            int clawPDFPrinterHandle = NativeMethods.AddPrinter(null, 2, ref clawPDFPrinter);
-            if (clawPDFPrinterHandle != 0)
+            var clawPDFPrinterHandle = NativeMethods.AddPrinter(null, 2, ref clawPDFPrinter);
+            if (clawPDFPrinterHandle != IntPtr.Zero)
             {
                 // Added ok
-                int closeCode = NativeMethods.ClosePrinter((IntPtr)clawPDFPrinterHandle);
+                NativeMethods.ClosePrinter(clawPDFPrinterHandle);
                 printerAdded = true;
             }
             else

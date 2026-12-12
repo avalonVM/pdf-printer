@@ -51,8 +51,16 @@ namespace clawSoft.clawPDF.Workflow
         /// <returns>The profile that is associated with the printer or the default profile</returns>
         private static ConversionProfile PreselectedProfile(IJobInfo jobInfo, clawPDFSettings settings)
         {
+            var printerName = jobInfo.SourceFiles[0].PrinterName;
+            if (!string.IsNullOrEmpty(printerName) &&
+                new PrinterHelper().GetProfileQueues().TryGetValue(printerName, out var queueProfileId))
+            {
+                var queueProfile = settings.GetProfileByGuid(queueProfileId);
+                if (queueProfile != null)
+                    return queueProfile;
+            }
             foreach (var mapping in settings.ApplicationSettings.PrinterMappings)
-                if (mapping.PrinterName.Equals(jobInfo.SourceFiles[0].PrinterName, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(mapping.PrinterName, printerName, StringComparison.OrdinalIgnoreCase))
                 {
                     var p = settings.GetProfileByGuid(mapping.ProfileGuid);
                     if (p != null)

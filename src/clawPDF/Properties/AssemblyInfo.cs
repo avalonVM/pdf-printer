@@ -40,5 +40,5 @@ using System.Runtime.InteropServices;
 // übernehmen, indem Sie "*" eingeben
 
 [assembly: AssemblyVersion("0.9.3.0")]
-[assembly: AssemblyFileVersion("0.1.3.0")]
+[assembly: AssemblyFileVersion("0.1.4.0")]
 [assembly: NeutralResourcesLanguage("")]

@@ -5,6 +5,8 @@
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64"/>
     <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="Eine neuere Version von PDF Drucker ist bereits installiert."/>
     <MediaTemplate EmbedCab="yes"/>
+    <Icon Id="PdfPrinterIcon.ico" SourceFile="$(var.AppIcon)"/>
+    <Property Id="ARPPRODUCTICON" Value="PdfPrinterIcon.ico"/>
     <Property Id="VCRUNTIME">
       <DirectorySearch Id="VCRuntimeSystemFolder" Path="[System64Folder]" Depth="0">
         <FileSearch Id="VCRuntimeFile" Name="vcruntime140_1.dll" MinVersion="14.44.35112.0"/>
@@ -31,7 +33,8 @@
         <Directory Id="INSTALLFOLDER" Name="PdfPrinter">
           <Component Id="DesktopApp" Guid="AC350972-9E9B-4F39-9C82-3BD392760DF0" Win64="yes">
             <File Id="AppExe" Source="$(var.AppExe)" KeyPath="yes">
-              <Shortcut Id="LaunchApp" Directory="ProgramMenuFolder" Name="PDF Drucker" Advertise="yes" WorkingDirectory="INSTALLFOLDER"/>
+              <Shortcut Id="LaunchApp" Directory="ProgramMenuFolder" Name="PDF Drucker" Advertise="yes"
+                        WorkingDirectory="INSTALLFOLDER" Icon="PdfPrinterIcon.ico" IconIndex="0"/>
             </File>
           </Component>
           <Component Id="InstallerHelper" Guid="93E4CED0-9716-43DC-B176-F9673BA370C1" Win64="yes">

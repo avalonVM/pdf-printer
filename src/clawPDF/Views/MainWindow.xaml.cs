@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Text;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using clawSoft.clawPDF.Cloud;
@@ -17,6 +20,8 @@ namespace clawSoft.clawPDF.Views
 {
     internal partial class MainWindow
     {
+        private readonly PrinterHelper _printers = new PrinterHelper();
+        private bool _changingPrinters;
         public MainWindow() => InitializeComponent();
 
         private clawPDFSettings Settings => SettingsHelper.Settings;
@@ -30,6 +35,7 @@ namespace clawSoft.clawPDF.Views
 
         private void RefreshProfiles(string selectedGuid)
         {
+            SettingsHelper.RefreshPrinterMappings(Settings);
             var profiles = Settings.ConversionProfiles.ToArray();
             Profiles.ItemsSource = profiles;
             Profiles.SelectedItem = profiles.FirstOrDefault(profile => profile.Guid == selectedGuid) ??
@@ -51,6 +57,7 @@ namespace clawSoft.clawPDF.Views
             CloudSettings.IsExpanded = cloud != null;
             DeleteButton.IsEnabled = profile != null && Settings.ConversionProfiles.Count > 1;
             StatusText.Text = "";
+            ShowPrinterStatus(profile);
         }
 
         private void NewProfile(object sender, RoutedEventArgs e)
@@ -66,15 +73,15 @@ namespace clawSoft.clawPDF.Views
                     Folder.Text = dialog.SelectedPath;
         }
 
-        private void SaveProfile(object sender, RoutedEventArgs e)
+        private async void SaveProfile(object sender, RoutedEventArgs e)
         {
             var selected = Profiles.SelectedItem as ConversionProfile;
             var name = ProfileName.Text.Trim();
             var folder = Folder.Text.Trim();
-            if (name.Length == 0 || Settings.ConversionProfiles.Any(profile => profile != selected &&
+            if (!PrinterHelper.IsQueueName(name) || Settings.ConversionProfiles.Any(profile => profile != selected &&
                     string.Equals(profile.Name, name, StringComparison.OrdinalIgnoreCase)))
             {
-                StatusText.Text = "Wähle einen eindeutigen Profilnamen.";
+                StatusText.Text = "Wähle einen eindeutigen Druckernamen ohne Komma, Schrägstrich oder Anführungszeichen.";
                 ProfileName.Focus();
                 return;
             }
@@ -97,10 +104,14 @@ namespace clawSoft.clawPDF.Views
             profileToSave.OpenViewer = OpenPdf.IsChecked == true;
             if (!TrySetCloudDestination(profileToSave))
                 return;
+            if (!HasPrinterNamed(profileToSave, _printers.GetProfileQueues()) &&
+                !await ChangePrinters("save", new[] { profileToSave }))
+                return;
+            SettingsHelper.RefreshPrinterMappings(draft);
             if (SaveSettings(draft))
             {
                 RefreshProfiles(profileToSave.Guid);
-                StatusText.Text = "Profil gespeichert.";
+                StatusText.Text = "Profil und Windows-Drucker gespeichert.";
             }
         }
 
@@ -156,27 +167,103 @@ namespace clawSoft.clawPDF.Views
                 ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        private void DeleteProfile(object sender, RoutedEventArgs e)
+        private async void DeleteProfile(object sender, RoutedEventArgs e)
         {
             var profile = Profiles.SelectedItem as ConversionProfile;
             if (profile == null || Settings.ConversionProfiles.Count <= 1 ||
-                MessageBox.Show(this, "„" + profile.Name + "“ löschen?", "Druckprofil",
+                MessageBox.Show(this, "Profil und Windows-Drucker „" + profile.Name + "“ löschen?", "Druckprofil",
                     MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
                 return;
 
+            if (_printers.GetProfileQueues().Values.Any(id => SameId(id, profile.Guid)) &&
+                !await ChangePrinters("remove", new[] { profile }))
+                return;
             var draft = Settings.Copy();
             draft.ConversionProfiles.Remove(draft.GetProfileByGuid(profile.Guid));
             var next = draft.ConversionProfiles[0];
-            foreach (var mapping in draft.ApplicationSettings.PrinterMappings.Where(item => item.ProfileGuid == profile.Guid))
-                mapping.ProfileGuid = next.Guid;
+            SettingsHelper.RefreshPrinterMappings(draft);
             if (draft.ApplicationSettings.LastUsedProfileGuid == profile.Guid)
                 draft.ApplicationSettings.LastUsedProfileGuid = next.Guid;
             if (SaveSettings(draft))
             {
                 RefreshProfiles(next.Guid);
-                StatusText.Text = "Profil gelöscht.";
+                StatusText.Text = "Profil und Windows-Drucker gelöscht.";
             }
         }
+
+        private static bool SameId(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+        private static bool HasPrinterNamed(ConversionProfile profile, IDictionary<string, string> queues) =>
+            queues.Any(queue => queue.Key == profile.Name && SameId(queue.Value, profile.Guid));
+
+        private void ShowPrinterStatus(ConversionProfile profile)
+        {
+            var queues = _printers.GetProfileQueues();
+            var printer = profile == null ? null : queues.FirstOrDefault(queue => SameId(queue.Value, profile.Guid)).Key;
+            QueueStatusText.Text = profile == null ? "Beim Speichern wird ein Windows-Drucker eingerichtet."
+                : printer == null ? "Für dieses Profil fehlt noch der Windows-Drucker." : "Windows-Drucker: " + printer;
+            SyncButton.IsEnabled = Settings.ConversionProfiles.Any(item => !HasPrinterNamed(item, queues));
+        }
+
+        private async void SyncPrinters(object sender, RoutedEventArgs e)
+        {
+            var queues = _printers.GetProfileQueues();
+            var profiles = Settings.ConversionProfiles.Where(profile => !HasPrinterNamed(profile, queues)).ToArray();
+            for (var index = 0; index < profiles.Length; index += 50)
+                if (!await ChangePrinters("save", profiles.Skip(index).Take(50)))
+                    return;
+            SettingsHelper.RefreshPrinterMappings(Settings);
+            if (SaveSettings(Settings))
+                StatusText.Text = "Windows-Drucker eingerichtet.";
+        }
+
+        private async Task<bool> ChangePrinters(string action, IEnumerable<ConversionProfile> profiles)
+        {
+            var entry = string.Join(";", profiles.Select(profile =>
+                profile.Guid + "," + Convert.ToBase64String(Encoding.UTF8.GetBytes(profile.Name))));
+            var helper = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "SetupHelper.exe");
+            _changingPrinters = true;
+            ProfileEditor.IsEnabled = false;
+            StatusText.Text = "Windows-Drucker werden aktualisiert …";
+            try
+            {
+                var exit = await Task.Run(() =>
+                {
+                    using (var process = Process.Start(new ProcessStartInfo(helper,
+                        "/ProfileQueue=" + action + " /Entries=" + entry)
+                    {
+                        UseShellExecute = true,
+                        Verb = "runas",
+                        WindowStyle = ProcessWindowStyle.Hidden
+                    }))
+                    {
+                        if (process == null)
+                            return 4;
+                        process.WaitForExit();
+                        return process.ExitCode;
+                    }
+                });
+                if (exit == 0)
+                    return true;
+                StatusText.Text = exit == 3
+                    ? "Der Druckername ist bereits belegt oder es laufen noch Druckaufträge."
+                    : "Windows konnte den Drucker nicht ändern. Prüfe den Namen und die Druckwarteschlange.";
+                return false;
+            }
+            catch (Win32Exception ex)
+            {
+                StatusText.Text = ex.NativeErrorCode == 1223 ? "Änderung abgebrochen." : "Windows konnte die Druckerverwaltung nicht starten.";
+                return false;
+            }
+            finally
+            {
+                ProfileEditor.IsEnabled = true;
+                _changingPrinters = false;
+                ShowPrinterStatus(Profiles.SelectedItem as ConversionProfile);
+            }
+        }
+
+        private void OnClosing(object sender, CancelEventArgs e) => e.Cancel = _changingPrinters;
 
         private bool SaveSettings(clawPDFSettings draft)
         {

@@ -1,7 +1,7 @@
 # PDF Drucker 0.1
 
 Testversion für Windows 11 x64. PDF Drucker ist der Arbeitstitel.
-Für die Erstinstallation die aktuelle [MSI-Datei von GitHub](https://github.com/avalonVM/pdf-printer/releases/tag/v0.1.3)
+Für die Erstinstallation die aktuelle [MSI-Datei von GitHub](https://github.com/avalonVM/pdf-printer/releases/tag/v0.1.4)
 ausführen.
 Falls Windows die
 Laufzeit nicht schon hat, zuerst das aktuelle [Microsoft Visual C++ Redistributable
@@ -11,12 +11,17 @@ Laufzeit nicht schon hat, zuerst das aktuelle [Microsoft Visual C++ Redistributa
 kannst du als normaler Windows-Benutzer Profile anlegen, bearbeiten und löschen.
 Du kannst pro Profil festlegen, in welchem Ordner der Speicherdialog startet und
 ob die PDF anschließend geöffnet wird. Beim Drucken stehen **Normaldrucker**
-und **Chef Drucker** zur Wahl. Der Druckdialog fragt den Dateinamen ab und
+und **Chef Drucker** zur Wahl. Jedes weitere Profil erhält beim Speichern
+einen gleichnamigen virtuellen Windows-Drucker. Bereits vorhandene Profile
+lassen sich über **Einstellungen → Drucker einrichten** nachrüsten.
+Der Druckdialog wählt das Profil des gewählten Druckers voraus, fragt den Dateinamen ab und
 verwendet das PDF-Format.
 
 Windows kann bei der Erstinstallation Administratorrechte anfordern, weil
-virtuelle Drucker systemweit eingerichtet werden. Für die App-Einstellungen
-sind keine erhöhten Rechte nötig. Der Installer verwendet die PostScript-Dateien
+virtuelle Drucker systemweit eingerichtet werden. Windows kann diese Bestätigung
+auch beim Anlegen, Umbenennen und Löschen einer Warteschlange anzeigen.
+Änderungen an Startordnern und Nextcloud-Zielen brauchen keine erhöhten Rechte.
+Der Installer verwendet die PostScript-Dateien
 aus Windows. Bei aktivierter Windows-Richtlinie gegen Drittanbieterdruckertreiber
 oder einer bereits vorhandenen clawPDF-Installation kann das Setup abbrechen.
 
@@ -30,7 +35,7 @@ Auf dem Server vorhandene Dateien werden nicht überschrieben.
 
 Die neue Version liest den öffentlichen Updatekanal ohne GitHub-Anmeldung.
 Über **Übersicht → Deinstallieren …** oder **Windows → Installierte Apps**
-kannst du die App und ihre beiden virtuellen Drucker entfernen. Persönliche
+kannst du die App und ihre virtuellen Drucker entfernen. Persönliche
 Profile und gespeicherte PDFs bleiben erhalten.
 Der Installer führt `V_M99` als Hersteller. Windows kann weiterhin
 „Unbekannter Herausgeber“ anzeigen, da dieses MSI keine Authenticode-Signatur hat.
@@ -38,8 +43,8 @@ Die Anwendung prüft Folgepakete anhand ihrer eigenen Projektsignatur.
 
 ## Quellen und Lizenz
 
-Der zugehörige [Quellstand](https://github.com/avalonVM/pdf-printer/tree/v0.1.3)
-und die [Buildskripte](https://github.com/avalonVM/pdf-printer/tree/v0.1.3/scripts)
+Der zugehörige [Quellstand](https://github.com/avalonVM/pdf-printer/tree/v0.1.4)
+und die [Buildskripte](https://github.com/avalonVM/pdf-printer/tree/v0.1.4/scripts)
 liegen im Projekt. Die Anwendung basiert auf [clawPDF 0.9.3](https://github.com/clawsoftware/clawPDF/tree/0.9.3).
 Copyright Andrew Hess / clawSoft und die Hinweise der jeweiligen Komponenten
 bleiben in den beiliegenden Lizenzdateien erhalten. Der Quellstand zu

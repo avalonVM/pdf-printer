@@ -1,7 +1,7 @@
 # PDF Drucker – Entwicklungsprojekt
 
 Ein vereinfachter virtueller Windows-PDF-Drucker auf Basis von clawPDF.
-**Der Programmname ist ein Platzhalter.** Version 0.1.3 bietet lokale PDF-Ausgabe,
+**Der Programmname ist ein Platzhalter.** Version 0.1.4 bietet lokale PDF-Ausgabe,
 Nextcloud-WebDAV und Updatezugang. [Download und Hinweise](docs/RELEASE-0.1.md).
 
 ## Schnellzugriff
@@ -38,6 +38,7 @@ ohne Anmeldung und prüft das Folgepaket anhand der Projektsignatur.
 ## Produktumfang
 
 - Normaldrucker als Standardprofil und separates Profil Chef Drucker.
+- Je Profil wird eine echte virtuelle Windows-Druckerwarteschlange angelegt.
 - Im Einstellungsreiter verwaltet jeder Windows-Benutzer seine eigenen Profile,
   Startordner und die Option, die PDF nach dem Speichern zu öffnen.
 - Der Druckdialog fragt den Dateinamen ab und bietet lokale PDF-Ausgabe.

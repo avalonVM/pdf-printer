@@ -3,13 +3,14 @@ using System.IO;
 using System.Reflection;
 using Microsoft.Win32;
 using clawSoft.clawPDF.SetupHelper.Driver;
+using clawSoft.clawPDF.Shared.Helper;
 using clawSoft.clawPDF.Utilities;
 
 namespace clawSoft.clawPDF.SetupHelper
 {
     internal class Program
     {
-        private const string InstallerState = @"SOFTWARE\PdfPrinter\Installer";
+        private const string InstallerState = ProfileQueueCommand.InstallerState;
 
         private static bool InstallProductPrinters()
         {
@@ -28,7 +29,8 @@ namespace clawSoft.clawPDF.SetupHelper
                 state.SetValue("OwnsPrinters", 1, RegistryValueKind.DWord);
 
             return Actions.InstallclawPDFPrinter() &&
-                   new clawPDFInstaller().AddCustomclawPDFPrinter(clawPDFInstaller.ChefPrinterName);
+                   new clawPDFInstaller().AddCustomclawPDFPrinter(clawPDFInstaller.ChefPrinterName,
+                       PrinterHelper.ProfileCommentPrefix + PrinterHelper.ChefProfileId);
         }
 
         private static void RemoveProductPrinters()
@@ -49,6 +51,11 @@ namespace clawSoft.clawPDF.SetupHelper
             var showUsage = true;
 
             var clp = new CommandLineParser(args);
+            if (clp.HasArgument("ProfileQueue"))
+            {
+                Environment.ExitCode = ProfileQueueCommand.Run(clp);
+                return;
+            }
 
             if (clp.HasArgument("Driver"))
             {

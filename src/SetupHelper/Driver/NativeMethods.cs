@@ -98,7 +98,7 @@ namespace clawSoft.clawPDF.SetupHelper.Driver
         public string pszProvider;
     }
 
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public class PRINTER_DEFAULTS
     {
         public string pDatatype;
@@ -161,9 +161,9 @@ namespace clawSoft.clawPDF.SetupHelper.Driver
                                         out uint pwdStatus);
 
         [DllImport("winspool.drv", CharSet = CharSet.Auto, CallingConvention = CallingConvention.StdCall, SetLastError = true)]
-        internal static extern int AddPrinter(string pName, uint Level, [In] ref PRINTER_INFO_2 pPrinter);
+        internal static extern IntPtr AddPrinter(string pName, uint Level, [In] ref PRINTER_INFO_2 pPrinter);
 
-        [DllImport("winspool.drv", EntryPoint = "OpenPrinterA", SetLastError = true)]
+        [DllImport("winspool.drv", EntryPoint = "OpenPrinterW", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
         internal static extern int OpenPrinter(string pPrinterName,
                                                ref IntPtr phPrinter,
                                                PRINTER_DEFAULTS pDefault);
@@ -173,6 +173,12 @@ namespace clawSoft.clawPDF.SetupHelper.Driver
 
         [DllImport("winspool.drv", CharSet = CharSet.Auto, CallingConvention = CallingConvention.StdCall, SetLastError = true)]
         internal static extern bool DeletePrinter(IntPtr hPrinter);
+
+        [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)]
+        internal static extern bool GetPrinter(IntPtr printer, uint level, IntPtr buffer, uint size, out uint required);
+
+        [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)]
+        internal static extern bool SetPrinter(IntPtr printer, uint level, ref PRINTER_INFO_2 data, uint command);
 
         [DllImport("winspool.drv", CharSet = CharSet.Ansi, SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]

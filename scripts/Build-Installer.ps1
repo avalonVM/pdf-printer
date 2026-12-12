@@ -14,6 +14,7 @@ $output = (New-Item -ItemType Directory -Force -Path $Destination).FullName
 
 $appExe = Join-Path $app 'clawPDF.exe'
 $setupExe = Join-Path $app 'SetupHelper.exe'
+$icon = Join-Path $root 'src/clawPDF/Resources/PdfPrinter.ico'
 $versionInfo = [Diagnostics.FileVersionInfo]::GetVersionInfo($appExe)
 $version = "$($versionInfo.FileMajorPart).$($versionInfo.FileMinorPart).$($versionInfo.FileBuildPart)"
 
@@ -33,7 +34,7 @@ Copy-Item -LiteralPath (Join-Path $root 'docs/RELEASE-0.1.md') -Destination $pay
 $files = Join-Path $scratch 'ApplicationFiles.wxs'
 & (Join-Path $wix 'heat.exe') dir $payload -nologo -cg ApplicationFiles -dr INSTALLFOLDER -var var.Payload -ag -sfrag -srd -sreg -scom -out $files
 if ($LASTEXITCODE -ne 0) { throw 'WiX konnte die Anwendungsdateien nicht erfassen.' }
-& (Join-Path $wix 'candle.exe') -nologo -arch x64 "-dVersion=$version" "-dPayload=$payload" "-dAppExe=$appExe" "-dSetupExe=$setupExe" -out "$scratch\" (Join-Path $root 'installer/PdfPrinter.wxs') $files
+& (Join-Path $wix 'candle.exe') -nologo -arch x64 "-dVersion=$version" "-dPayload=$payload" "-dAppExe=$appExe" "-dSetupExe=$setupExe" "-dAppIcon=$icon" -out "$scratch\" (Join-Path $root 'installer/PdfPrinter.wxs') $files
 if ($LASTEXITCODE -ne 0) { throw 'WiX konnte die Installationsdefinition nicht kompilieren.' }
 $asset = Join-Path $output "pdf-printer-${version}-x64.msi"
 & (Join-Path $wix 'light.exe') -nologo -cultures:de-de -out $asset (Join-Path $scratch 'PdfPrinter.wixobj') (Join-Path $scratch 'ApplicationFiles.wixobj')
