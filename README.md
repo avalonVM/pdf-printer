@@ -1,8 +1,8 @@
 # PDF Drucker – Entwicklungsprojekt
 
 Ein vereinfachter virtueller Windows-PDF-Drucker auf Basis von clawPDF.
-**Der Programmname ist ein Platzhalter.** Version 0.1.5 ergänzt
-Orbit-Design, Chakra Petch und das PDF-Blatt als App-Symbol.
+**Der Programmname ist ein Platzhalter.** Version 0.1.6 zeigt Druckprofile
+und ihre Einstellungen nebeneinander im Orbit-Design.
 [Download und Hinweise zu veröffentlichten Versionen](docs/RELEASE-0.1.md).
 
 ## Schnellzugriff

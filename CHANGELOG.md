@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## 0.1.6
+
+- Die Einstellungen zeigen alle Druckprofile in einer Seitenliste. Rechts stehen
+  der Name des gewählten Profils, sein Windows-Druckerstatus und seine Einstellungen.
+- Updateprüfung und Lizenzhinweise sind auch im Fußbereich der Einstellungen erreichbar.
+
 ## 0.1.5
 
 - Orbit-Oberfläche mit Graphit, Signalorange, Chakra Petch und dem PDF-Blatt als App- und Startmenü-Symbol.

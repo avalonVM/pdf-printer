@@ -64,6 +64,6 @@ Im Fensterkopf steht das Zeichen links neben „PDF Drucker“. Im Startmenü, i
 
 ## Referenz im PDF Drucker
 
-Die Übersicht bietet einen Einstieg in das Drucken und führt zu Updates, Lizenzen und Deinstallation. Die Einstellungen bündeln Druckprofile, lokalen Speicherort und Nextcloud. Der Speicherdialog verwendet dieselbe Hierarchie und hebt den Pflicht-Dateinamen sowie die nächste Aktion hervor.
+Die Übersicht bietet einen Einstieg in das Drucken und führt zu Updates, Lizenzen und Deinstallation. Im Einstellungsreiter stehen links die Druckprofile auf hellgrauem Grund. Das gewählte Profil erhält die helle Auswahlfläche und eine dunkelorange Kontur. Rechts stehen Profilname, Windows-Druckerstatus und die Felder für den lokalen Startordner und Nextcloud. Updateprüfung und Lizenzhinweise sind im Fußbereich erreichbar. Der Speicherdialog verwendet dieselbe Hierarchie und hebt den Pflicht-Dateinamen sowie die nächste Aktion hervor.
 
 Die WPF-Ressourcen liegen in `src/clawPDF/Resources/PdfPrinterControls.xaml`. Die verbindliche Geometrie des PDF-Blatts liegt in `src/clawPDF/Resources/PdfPrinterBrand.xaml`. `scripts/Render-Brand.ps1` rendert daraus das Windows-Symbol.

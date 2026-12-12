@@ -1,7 +1,7 @@
 # PDF Drucker 0.1
 
 Testversion für Windows 11 x64. PDF Drucker ist der Arbeitstitel.
-Für die Erstinstallation die aktuelle [MSI-Datei von GitHub](https://github.com/avalonVM/pdf-printer/releases/tag/v0.1.5)
+Für die Erstinstallation die aktuelle [MSI-Datei von GitHub](https://github.com/avalonVM/pdf-printer/releases/tag/v0.1.6)
 ausführen.
 Falls Windows die
 Laufzeit nicht schon hat, zuerst das aktuelle [Microsoft Visual C++ Redistributable
@@ -9,6 +9,7 @@ Laufzeit nicht schon hat, zuerst das aktuelle [Microsoft Visual C++ Redistributa
 
 Öffne nach der Installation **PDF Drucker** im Startmenü. Unter **Einstellungen**
 kannst du als normaler Windows-Benutzer Profile anlegen, bearbeiten und löschen.
+Wähle links einen Drucker aus. Rechts siehst du seinen Status und seine Einstellungen.
 Du kannst pro Profil festlegen, in welchem Ordner der Speicherdialog startet und
 ob die PDF anschließend geöffnet wird. Beim Drucken stehen **Normaldrucker**
 und **Chef Drucker** zur Wahl. Jedes weitere Profil erhält beim Speichern
@@ -45,8 +46,8 @@ Die Anwendung prüft Folgepakete anhand ihrer eigenen Projektsignatur.
 
 ## Quellen und Lizenz
 
-Der zugehörige [Quellstand](https://github.com/avalonVM/pdf-printer/tree/v0.1.5)
-und die [Buildskripte](https://github.com/avalonVM/pdf-printer/tree/v0.1.5/scripts)
+Der zugehörige [Quellstand](https://github.com/avalonVM/pdf-printer/tree/v0.1.6)
+und die [Buildskripte](https://github.com/avalonVM/pdf-printer/tree/v0.1.6/scripts)
 liegen im Projekt. Die Anwendung basiert auf [clawPDF 0.9.3](https://github.com/clawsoftware/clawPDF/tree/0.9.3).
 Copyright Andrew Hess / clawSoft und die Hinweise der jeweiligen Komponenten
 bleiben in den beiliegenden Lizenzdateien erhalten. Der Quellstand zu

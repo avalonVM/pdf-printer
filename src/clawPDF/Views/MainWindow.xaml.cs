@@ -48,6 +48,7 @@ namespace clawSoft.clawPDF.Views
             if (Profiles == null || ProfileName == null)
                 return;
             var profile = Profiles.SelectedItem as ConversionProfile;
+            ProfileHeading.Text = profile?.Name ?? "Neues Profil";
             ProfileName.Text = profile?.Name ?? "";
             Folder.Text = profile?.SaveDialog.SetDirectory == true ? profile.SaveDialog.Folder : "";
             OpenPdf.IsChecked = profile?.OpenViewer ?? true;
@@ -200,8 +201,10 @@ namespace clawSoft.clawPDF.Views
         {
             var queues = _printers.GetProfileQueues();
             var printer = profile == null ? null : queues.FirstOrDefault(queue => SameId(queue.Value, profile.Guid)).Key;
-            QueueStatusText.Text = profile == null ? "Beim Speichern wird ein Windows-Drucker eingerichtet."
-                : printer == null ? "Für dieses Profil fehlt noch der Windows-Drucker." : "Windows-Drucker: " + printer;
+            QueueStatusText.Text = profile == null ? "Drucker entsteht beim Speichern"
+                : printer == null ? "Windows-Drucker fehlt" : "● Windows-Drucker aktiv";
+            QueueStatusText.ToolTip = printer;
+            QueueStatusText.SetResourceReference(TextBlock.ForegroundProperty, printer == null ? "PdfMuted" : "PdfSuccess");
             SyncButton.IsEnabled = Settings.ConversionProfiles.Any(item => !HasPrinterNamed(item, queues));
         }
 
