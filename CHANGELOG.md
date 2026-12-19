@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## 0.1.7
+
+- „Nur hochladen“ überspringt die Ordnerauswahl und löscht die temporäre PDF nach bestätigtem Nextcloud-Upload. Bei Fehlern zeigt die App den Wiederherstellungspfad an.
+
 ## 0.1.6
 
 - Die Einstellungen zeigen alle Druckprofile in einer Seitenliste. Rechts stehen

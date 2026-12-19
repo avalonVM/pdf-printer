@@ -52,6 +52,7 @@ namespace clawSoft.clawPDF.Views
             ProfileName.Text = profile?.Name ?? "";
             Folder.Text = profile?.SaveDialog.SetDirectory == true ? profile.SaveDialog.Folder : "";
             OpenPdf.IsChecked = profile?.OpenViewer ?? true;
+            UploadOnly.IsChecked = profile?.SaveDialog.UploadOnly ?? false;
             var cloud = NextcloudTarget.Read(profile?.SaveDialog.NextcloudProtected);
             CloudUrl.Text = cloud?.Folder.AbsoluteUri ?? "";
             CloudUser.Text = cloud?.User ?? "";
@@ -65,6 +66,12 @@ namespace clawSoft.clawPDF.Views
         {
             Profiles.SelectedIndex = -1;
             ProfileName.Focus();
+        }
+
+        private void UpdateStorageMode(object sender, RoutedEventArgs e)
+        {
+            LocalFolderPanel.IsEnabled = UploadOnly.IsChecked != true;
+            OpenPdf.Visibility = UploadOnly.IsChecked == true ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void PickFolder(object sender, RoutedEventArgs e)
@@ -86,7 +93,13 @@ namespace clawSoft.clawPDF.Views
                 ProfileName.Focus();
                 return;
             }
-            if (folder.Length > 0 && !Directory.Exists(folder))
+            if (UploadOnly.IsChecked == true && string.IsNullOrWhiteSpace(CloudUrl.Text))
+            {
+                StatusText.Text = "Gib für „Nur hochladen“ einen Nextcloud-Link ein.";
+                CloudUrl.Focus();
+                return;
+            }
+            if (UploadOnly.IsChecked != true && folder.Length > 0 && !Directory.Exists(folder))
             {
                 StatusText.Text = "Wähle einen vorhandenen Ordner oder lass das Feld leer.";
                 Folder.Focus();
@@ -103,6 +116,7 @@ namespace clawSoft.clawPDF.Views
             profileToSave.SaveDialog.Folder = folder;
             profileToSave.SaveDialog.SetDirectory = folder.Length > 0;
             profileToSave.OpenViewer = OpenPdf.IsChecked == true;
+            profileToSave.SaveDialog.UploadOnly = UploadOnly.IsChecked == true;
             if (!TrySetCloudDestination(profileToSave))
                 return;
             if (!HasPrinterNamed(profileToSave, _printers.GetProfileQueues()) &&

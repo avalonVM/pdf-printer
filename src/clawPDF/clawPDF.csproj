@@ -252,6 +252,7 @@
     </Compile>
     <Compile Include="Updates\GitHubUpdateSource.cs" />
     <Compile Include="Cloud\NextcloudTarget.cs" />
+    <Compile Include="Cloud\TemporaryPdf.cs" />
     <Compile Include="Updates\MsiUpdate.cs" />
     <Compile Include="Updates\ProjectReleaseSignature.cs" />
     <Compile Include="Updates\UpdateCoordinator.cs" />

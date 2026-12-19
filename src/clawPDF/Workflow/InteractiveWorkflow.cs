@@ -31,6 +31,7 @@ namespace clawSoft.clawPDF.Workflow
         protected readonly IDirectory DirectoryWrap;
         protected readonly IFile FileWrap;
         private NextcloudTarget _cloudDestination;
+        private TemporaryPdf _temporaryPdf;
 
         /// <summary>
         ///     Create a new Workflow object with the given job info
@@ -83,6 +84,29 @@ namespace clawSoft.clawPDF.Workflow
                     Job.Profile.AutoSave.Enabled = false;
                     Job.Profile.OpenViewer = false;
                 }
+            }
+
+            if (Job.Profile.SaveDialog.UploadOnly)
+            {
+                if (_cloudDestination == null || string.IsNullOrEmpty(requestedFileName))
+                {
+                    MessageBox.Show("Prüfe den Nextcloud-Link und den Dateinamen.", "Nextcloud");
+                    Cancel = true;
+                    return;
+                }
+                try
+                {
+                    _temporaryPdf = new TemporaryPdf(requestedFileName);
+                    Job.Profile.OpenViewer = false;
+                    Job.Profile.OutputFormat = OutputFormat.Pdf;
+                    Job.OutputFilenameTemplate = _temporaryPdf.FilePath;
+                }
+                catch (System.Exception ex) when (ex is IOException || ex is System.UnauthorizedAccessException)
+                {
+                    MessageBox.Show("Der temporäre PDF-Ordner konnte nicht erstellt werden.", "Nextcloud");
+                    Cancel = true;
+                }
+                return;
             }
 
             if (Job.SkipSaveFileDialog)
@@ -145,6 +169,18 @@ namespace clawSoft.clawPDF.Workflow
             if (Job.OutputFiles.Count != 1)
             {
                 MessageBox.Show("Für den Nextcloud-Upload wird genau eine PDF benötigt.", "Nextcloud");
+                return;
+            }
+            if (_temporaryPdf != null)
+            {
+                if (!string.Equals(Job.OutputFiles[0], _temporaryPdf.FilePath, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show("Unerwarteter Ausgabepfad. Die PDF wurde nicht hochgeladen: " + Job.OutputFiles[0], "Nextcloud");
+                    return;
+                }
+                var warning = _temporaryPdf.UploadAsync(_cloudDestination).GetAwaiter().GetResult();
+                MessageBox.Show(warning ?? "Die PDF wurde hochgeladen und die temporäre Datei gelöscht.",
+                    "Nextcloud", MessageBoxButtons.OK, warning == null ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
                 return;
             }
             var error = _cloudDestination.UploadAsync(Job.OutputFiles[0]).GetAwaiter().GetResult();
@@ -434,6 +470,12 @@ namespace clawSoft.clawPDF.Workflow
 
         private void RetypeOutputFilename(object sender, QueryFilenameEventArgs e)
         {
+            if (_temporaryPdf != null)
+            {
+                e.Cancelled = true;
+                MessageBox.Show("Die temporäre PDF konnte nicht gespeichert werden. Prüfe den freien Speicherplatz.", "Nextcloud");
+                return;
+            }
             var caption = "clawPDF";
             var message = e.Job.OutputFilenameTemplate + "\r\n";
             message += _translator.GetTranslation("InteractiveWorkflow", "RetypeFilenameMessage",

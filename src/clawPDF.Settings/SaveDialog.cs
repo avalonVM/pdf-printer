@@ -32,6 +32,7 @@ namespace clawSoft.clawPDF.Core.Settings
         /// </summary>
         public bool SetDirectory { get; set; }
         public string NextcloudProtected { get; set; }
+        public bool UploadOnly { get; set; }
 
         private void Init()
         {
@@ -44,6 +45,8 @@ namespace clawSoft.clawPDF.Core.Settings
         {
             try { NextcloudProtected = data.GetValue(path + "NextcloudProtected") ?? ""; }
             catch { NextcloudProtected = ""; }
+            try { UploadOnly = bool.TryParse(data.GetValue(path + "UploadOnly"), out var enabled) && enabled; }
+            catch { UploadOnly = false; }
             try
             {
                 Folder = Data.UnescapeString(data.GetValue(@"" + path + @"Folder"));
@@ -68,6 +71,7 @@ namespace clawSoft.clawPDF.Core.Settings
             data.SetValue(@"" + path + @"Folder", Data.EscapeString(Folder));
             data.SetValue(@"" + path + @"SetDirectory", SetDirectory.ToString());
             data.SetValue(path + "NextcloudProtected", NextcloudProtected);
+            data.SetValue(path + "UploadOnly", UploadOnly.ToString());
         }
 
         public SaveDialog Copy()
@@ -77,6 +81,7 @@ namespace clawSoft.clawPDF.Core.Settings
             copy.Folder = Folder;
             copy.SetDirectory = SetDirectory;
             copy.NextcloudProtected = NextcloudProtected;
+            copy.UploadOnly = UploadOnly;
 
             return copy;
         }
@@ -89,7 +94,7 @@ namespace clawSoft.clawPDF.Core.Settings
             if (!Folder.Equals(v.Folder)) return false;
             if (!SetDirectory.Equals(v.SetDirectory)) return false;
 
-            return NextcloudProtected == v.NextcloudProtected;
+            return NextcloudProtected == v.NextcloudProtected && UploadOnly == v.UploadOnly;
         }
 
         public override string ToString()

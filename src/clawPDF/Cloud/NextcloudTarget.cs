@@ -97,8 +97,8 @@ namespace clawSoft.clawPDF.Cloud
         internal static bool ValidUser(string user) =>
             !string.IsNullOrWhiteSpace(user) && user.Length <= 200 && !Regex.IsMatch(user, @"[:\x00-\x1F\x7F]");
 
-        internal Task<string> UploadAsync(string file) =>
-            UploadAsync(file, new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+        internal Task<string> UploadAsync(string file, string remoteName = null) =>
+            UploadAsync(file, new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }, remoteName);
 
         private Uri UploadDirectory()
         {
@@ -113,14 +113,14 @@ namespace clawSoft.clawPDF.Cloud
                 "/public.php/dav/files/" + share.Groups["token"].Value + "/");
         }
 
-        internal async Task<string> UploadAsync(string file, HttpMessageHandler handler)
+        internal async Task<string> UploadAsync(string file, HttpMessageHandler handler, string remoteName = null)
         {
             try
             {
                 using (var client = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(3) })
                 using (var stream = File.OpenRead(file))
                 using (var request = new HttpRequestMessage(HttpMethod.Put,
-                    new Uri(UploadDirectory(), Uri.EscapeDataString(Path.GetFileName(file)))))
+                    new Uri(UploadDirectory(), Uri.EscapeDataString(remoteName ?? Path.GetFileName(file)))))
                 {
                     request.Headers.IfNoneMatch.Add(EntityTagHeaderValue.Any);
                     if (IsUploadShare)

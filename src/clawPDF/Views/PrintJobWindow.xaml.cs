@@ -27,13 +27,15 @@ namespace clawSoft.clawPDF.Views
             if (TargetText == null)
                 return;
             var profile = ProfileCombo.SelectedItem as ConversionProfile;
-            var configured = !string.IsNullOrEmpty(profile?.SaveDialog.NextcloudProtected);
+            var uploadOnly = profile?.SaveDialog.UploadOnly == true;
+            var configured = uploadOnly || !string.IsNullOrEmpty(profile?.SaveDialog.NextcloudProtected);
             var endpoint = NextcloudTarget.Read(profile?.SaveDialog.NextcloudProtected);
             TargetText.Text = endpoint != null
-                ? "Nextcloud-Ziel: " + endpoint.DisplayTarget
+                ? "Nextcloud-Ziel: " + endpoint.DisplayTarget +
+                  (uploadOnly ? "\nNach erfolgreichem Upload wird die temporäre PDF gelöscht." : "")
                 : configured ? "Der Nextcloud-Zugang ist ungültig. Prüfe das Profil in den Einstellungen." : "";
             TargetText.Visibility = configured ? Visibility.Visible : Visibility.Collapsed;
-            SaveButton.Content = configured ? "Speichern und übertragen" : "Weiter zum Speicherort";
+            SaveButton.Content = uploadOnly ? "Nur hochladen" : configured ? "Speichern und übertragen" : "Weiter zum Speicherort";
         }
 
         private void Save(object sender, RoutedEventArgs e)
@@ -58,7 +60,8 @@ namespace clawSoft.clawPDF.Views
             }
 
             CloudDestination = NextcloudTarget.Read(model.SelectedProfile.SaveDialog.NextcloudProtected);
-            if (CloudDestination == null && !string.IsNullOrEmpty(model.SelectedProfile.SaveDialog.NextcloudProtected))
+            if (CloudDestination == null && (model.SelectedProfile.SaveDialog.UploadOnly ||
+                !string.IsNullOrEmpty(model.SelectedProfile.SaveDialog.NextcloudProtected)))
             {
                 FileNameError.Text = "Aktualisiere den Nextcloud-Zugang in den Einstellungen.";
                 return;

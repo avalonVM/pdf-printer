@@ -128,7 +128,7 @@
                                     <Label Content="Profilname" Target="{Binding ElementName=ProfileName}" Padding="0,0,0,4"/>
                                     <TextBox x:Name="ProfileName" MaxLength="64" Padding="8,5" MinHeight="34"/>
                                 </StackPanel>
-                                <StackPanel Grid.Column="2">
+                                <StackPanel Grid.Column="2" x:Name="LocalFolderPanel">
                                     <Label Content="Lokaler Startordner" Target="{Binding ElementName=Folder}" Padding="0,0,0,4"/>
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="Ordner wählen" Click="PickFolder" Margin="8,0,0,0"/>
@@ -148,8 +148,11 @@
                                 <TextBlock Text="Ein leeres Passwortfeld behält den vorhandenen Zugang bei."
                                            Foreground="{StaticResource PdfMuted}" Margin="0,6,0,0"/>
                             </StackPanel>
+                            <CheckBox x:Name="UploadOnly" Content="Nur hochladen · Temporäre PDF nach erfolgreichem Upload löschen"
+                                      Checked="UpdateStorageMode" Unchecked="UpdateStorageMode"
+                                      ContentTemplate="{StaticResource PdfPlainText}" Margin="0,9,0,0"/>
                             <CheckBox x:Name="OpenPdf" Content="PDF nach dem Speichern öffnen"
-                                      ContentTemplate="{StaticResource PdfPlainText}" Margin="0,13,0,13"/>
+                                      ContentTemplate="{StaticResource PdfPlainText}" Margin="0,6,0,10"/>
                             <WrapPanel>
                                 <Button Content="Profil speichern" Click="SaveProfile" Style="{StaticResource PdfPrimaryButton}"
                                         Margin="0,0,8,0"/>

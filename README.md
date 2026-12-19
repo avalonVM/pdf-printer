@@ -1,8 +1,7 @@
 # PDF Drucker – Entwicklungsprojekt
 
 Ein vereinfachter virtueller Windows-PDF-Drucker auf Basis von clawPDF.
-**Der Programmname ist ein Platzhalter.** Version 0.1.6 zeigt Druckprofile
-und ihre Einstellungen nebeneinander im Orbit-Design.
+**Der Programmname ist ein Platzhalter.** Version 0.1.7 bietet pro Profil die Option „Nur hochladen“ für Nextcloud.
 [Download und Hinweise zu veröffentlichten Versionen](docs/RELEASE-0.1.md).
 
 ## Schnellzugriff
