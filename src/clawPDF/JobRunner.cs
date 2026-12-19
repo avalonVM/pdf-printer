@@ -24,7 +24,8 @@ namespace clawSoft.clawPDF
 
         private readonly Logger _logger = LogManager.GetCurrentClassLogger();
 
-        private bool _managePrintJobs;
+        private readonly object _workerGate = new object();
+        private volatile bool _managePrintJobs;
         private ISynchronizedThread _processingThread;
 
         private JobRunner()
@@ -58,22 +59,24 @@ namespace clawSoft.clawPDF
 
         private void JobInfoQueue_OnNewJobInfo(object sender, NewJobInfoEventArgs e)
         {
-            if (_processingThread == null) StartProcessing();
+            StartProcessing();
         }
 
         private void StartProcessing()
         {
-            if (JobInfoQueue.Instance.IsEmpty && !_managePrintJobs) return;
-
-            _processingThread = new SynchronizedThread(ProcessJobs) { Name = "ProcessingThread" };
-            _processingThread.SetApartmentState(ApartmentState.STA);
-
-            ThreadManager.Instance.StartSynchronizedThread(_processingThread);
+            lock (_workerGate)
+            {
+                if (_processingThread != null || (JobInfoQueue.Instance.IsEmpty && !_managePrintJobs)) return;
+                _processingThread = new SynchronizedThread(ProcessJobs) { Name = "ProcessingThread" };
+                _processingThread.SetApartmentState(ApartmentState.STA);
+                ThreadManager.Instance.StartSynchronizedThread(_processingThread);
+            }
         }
 
         [STAThread]
         private void ProcessJobs()
         {
+            var drained = false;
             try
             {
                 while (!JobInfoQueue.Instance.IsEmpty || _managePrintJobs)
@@ -119,6 +122,7 @@ namespace clawSoft.clawPDF
                         if (ManagePrintJobsAction != null)
                             ManagePrintJobsAction();
                     }
+                drained = true;
             }
             catch (Exception ex)
             {
@@ -126,10 +130,10 @@ namespace clawSoft.clawPDF
             }
             finally
             {
-                if (!JobInfoQueue.Instance.IsEmpty)
-                    _logger.Warn("Processing finishes while there are print jobs left.");
-
-                _processingThread = null;
+                lock (_workerGate) _processingThread = null;
+                // Catch arrivals between the final empty check and releasing the worker.
+                // Never automatically replay a failed workflow.
+                if (drained) StartProcessing();
             }
         }
 

@@ -25,7 +25,8 @@ namespace clawSoft.clawPDF
     {
         private const string PrinterPortName = "CLAWMON:";
 
-        private static JobInfoQueue _instance;
+        private static readonly Lazy<JobInfoQueue> Singleton = new Lazy<JobInfoQueue>(() => new JobInfoQueue());
+        private readonly object _gate = new object();
 
         private readonly HashSet<string> _jobFileSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -53,8 +54,7 @@ namespace clawSoft.clawPDF
         {
             get
             {
-                if (_instance == null) _instance = new JobInfoQueue();
-                return _instance;
+                return Singleton.Value;
             }
         }
 
@@ -65,7 +65,7 @@ namespace clawSoft.clawPDF
         /// <summary>
         ///     Get the number ob items in the JobInfo Queue
         /// </summary>
-        public int Count => JobInfos.Count;
+        public int Count { get { lock (_gate) return JobInfos.Count; } }
 
         /// <summary>
         ///     Get the next pending job. If this is null, the queue is empty
@@ -74,10 +74,7 @@ namespace clawSoft.clawPDF
         {
             get
             {
-                if (IsEmpty)
-                    return null;
-
-                return JobInfos[0];
+                lock (_gate) return JobInfos.Count == 0 ? null : JobInfos[0];
             }
         }
 
@@ -85,7 +82,7 @@ namespace clawSoft.clawPDF
         ///     Determines if the Queue is emtpy
         /// </summary>
         /// <returns>true, if the Queue is empty</returns>
-        public bool IsEmpty => JobInfos.Count == 0;
+        public bool IsEmpty => Count == 0;
 
         /// <summary>
         ///     The folder in which the print jobs will be stored by the CLAWMON:
@@ -105,7 +102,7 @@ namespace clawSoft.clawPDF
         {
             var ji = new JobInfo(jobInfo, SettingsHelper.Settings.ApplicationSettings.TitleReplacement);
             if (ji.SourceFiles.Count > 0)
-                Add(ji);
+                Enqueue(ji, true);
         }
 
         /// <summary>
@@ -113,6 +110,11 @@ namespace clawSoft.clawPDF
         /// </summary>
         /// <param name="jobInfo">The JobInfo to add</param>
         public void Add(IJobInfo jobInfo)
+        {
+            Enqueue(jobInfo, false);
+        }
+
+        private void Enqueue(IJobInfo jobInfo, bool fromSpool)
         {
             var jobFile = Path.GetFullPath(jobInfo.InfFile);
             _logger.Debug("New JobInfo: " + jobFile);
@@ -123,12 +125,13 @@ namespace clawSoft.clawPDF
             _logger.Debug("JobCounter: " + jobInfo.SourceFiles[0].JobCounter);
             _logger.Debug("JobId: " + jobInfo.SourceFiles[0].JobId);
 
-            if (_jobFileSet.Contains(jobFile))
-                return;
-
-            _logger.Debug("Added JobInfo: " + jobFile);
-            JobInfos.Add(jobInfo);
-            _jobFileSet.Add(jobFile);
+            lock (_gate)
+            {
+                // A delayed pipe message may finish parsing after the first job was cleaned up.
+                if (fromSpool && !File.Exists(jobFile)) return;
+                if (!_jobFileSet.Add(jobFile)) return;
+                JobInfos.Add(jobInfo);
+            }
 
             if (OnNewJobInfo != null) OnNewJobInfo(null, new NewJobInfoEventArgs(jobInfo));
         }
@@ -151,12 +154,14 @@ namespace clawSoft.clawPDF
         /// <returns>true, if successful</returns>
         public bool Remove(IJobInfo jobInfo, bool deleteFiles)
         {
-            _jobFileSet.Remove(jobInfo.InfFile);
-
-            if (deleteFiles)
-                jobInfo.Delete(true);
-
-            return JobInfos.Remove(jobInfo);
+            lock (_gate)
+            {
+                if (!JobInfos.Remove(jobInfo)) return false;
+                if (!string.IsNullOrEmpty(jobInfo.InfFile))
+                    _jobFileSet.Remove(Path.GetFullPath(jobInfo.InfFile));
+                if (deleteFiles) jobInfo.Delete(true);
+                return true;
+            }
         }
 
         /// <summary>
@@ -258,8 +263,7 @@ namespace clawSoft.clawPDF
         /// </summary>
         public static void Init()
         {
-            if (_instance == null)
-                _instance = new JobInfoQueue();
+            var queue = Singleton.Value;
         }
 
         private void pipeServer_OnNewMessage(object sender, MessageEventArgs e)
@@ -274,8 +278,7 @@ namespace clawSoft.clawPDF
                     if (File.Exists(file))
                     {
                         _logger.Trace("The given file exists");
-                        var jobInfo = new JobInfo(file, SettingsHelper.Settings.ApplicationSettings.TitleReplacement);
-                        Add(jobInfo);
+                        Add(file);
                     }
                 }
                 catch (Exception ex)

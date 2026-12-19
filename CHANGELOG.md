@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## 0.1.8
+
+- Gleichzeitige Meldungen desselben Druckauftrags werden zusammengefasst. Nur ein Verarbeitungsthread öffnet den Speicherdialog.
+
 ## 0.1.7
 
 - „Nur hochladen“ überspringt die Ordnerauswahl und löscht die temporäre PDF nach bestätigtem Nextcloud-Upload. Bei Fehlern zeigt die App den Wiederherstellungspfad an.
